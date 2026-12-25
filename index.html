@@ -178,7 +178,7 @@ body::before {
 .topbar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 16px;
   flex-wrap: wrap;
   margin-bottom: 34px;
@@ -208,6 +208,10 @@ body::before {
   margin-left: 2px;
 }
 .brand-tag[hidden] { display: none; }
+.site-nav { display: inline-flex; align-items: center; gap: 2px; flex: none; }
+.site-nav a { display: inline-flex; align-items: center; gap: 5px; padding: 6px 9px; border-radius: 999px; color: var(--muted); font-size: 12px; font-weight: 800; line-height: 1; text-decoration: none; white-space: nowrap; transition: background .15s ease, color .15s ease; }
+.site-nav a:hover { color: var(--ink); background: var(--pass-soft); }
+.site-nav svg { width: 15px; height: 15px; flex: none; display: block; }
 .top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
 .lang-picker { position: relative; }
 .lang-button {
@@ -916,6 +920,9 @@ body.focus[data-view="day"] .grid-day {
   .footer-socials { justify-content: flex-start; }
   .topbar { margin-bottom: 24px; gap: 8px; }
   .brand-tag { display: none; }
+  .site-nav { gap: 0; }
+  .site-nav a { gap: 0; padding: 6px; }
+  .site-nav-label { display: none; }
   .top-actions { display: contents; }
   .top-divider { display: none; }
   .lang-picker { margin-left: auto; }
@@ -951,6 +958,10 @@ body.focus[data-view="day"] .grid-day {
   #heroDesc { display: none; }
 }
 @media (max-width: 380px) {
+  .topbar { gap: 4px; }
+  .brand { gap: 8px; }
+  .lang-button { padding: 0 26px 0 9px; font-size: 12px; }
+  .site-nav a { padding: 4px; }
   .mode-toggle { width: 52px; padding: 0 6px; }
   .mode-toggle[aria-pressed="true"] .mode-thumb { transform: translateX(18px); }
 }
@@ -969,6 +980,10 @@ body.focus[data-view="day"] .grid-day {
       <span class="brand-name">time blocks</span>
       <span class="brand-tag" id="brandTag">方块时间</span>
     </a>
+    <nav class="site-nav" aria-label="Sakishum">
+      <a id="navBlog" href="https://sakishum.com/" target="_blank" rel="noopener noreferrer" aria-label="博客" title="博客"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10.5 5 8.5 4 6 4H3v15h3c2.5 0 4.5 1 6 2.5C13.5 20 15.5 19 18 19h3V4h-3c-2.5 0-4.5 1-6 2.5Z"/><path d="M12 6.5v15"/></svg><span class="site-nav-label" id="navBlogLabel">博客</span></a>
+      <a id="navApps" href="https://app.sakishum.com/" target="_blank" rel="noopener noreferrer" aria-label="应用" title="应用"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span class="site-nav-label" id="navAppsLabel">应用</span></a>
+    </nav>
     <div class="top-actions">
       <div class="lang-picker">
         <button type="button" class="lang-button" id="langButton" aria-haspopup="listbox" aria-expanded="false" aria-controls="langMenu" aria-label="切换语言">
@@ -1549,6 +1564,22 @@ const MODE_I18N = {
 };
 for (const code of LANG_ORDER) Object.assign(LANGS[code], MODE_I18N[code] || MODE_I18N.en);
 
+const NAV_I18N = {
+  'zh-CN': { navBlog: '博客', navApps: '应用' },
+  'zh-TW': { navBlog: '部落格', navApps: '應用' },
+  'en': { navBlog: 'Blog', navApps: 'Apps' },
+  'ja': { navBlog: 'ブログ', navApps: 'アプリ' },
+  'ko': { navBlog: '블로그', navApps: '앱' },
+  'vi': { navBlog: 'Blog', navApps: 'Ứng dụng' },
+  'th': { navBlog: 'บล็อก', navApps: 'แอป' },
+  'ru': { navBlog: 'Блог', navApps: 'Приложения' },
+  'de': { navBlog: 'Blog', navApps: 'Apps' },
+  'es': { navBlog: 'Blog', navApps: 'Apps' },
+  'fr': { navBlog: 'Blog', navApps: 'Applications' },
+  'pt-BR': { navBlog: 'Blog', navApps: 'Apps' }
+};
+for (const code of LANG_ORDER) Object.assign(LANGS[code], NAV_I18N[code] || NAV_I18N.en);
+
 function detectLang() {
   try {
     const saved = localStorage.getItem(LANG_KEY);
@@ -1821,6 +1852,12 @@ function applyI18n() {
   $('#focusBtn').title = t('focus') + ' (Cmd/Ctrl + E)';
   $('#focusBtn').setAttribute('aria-label', t('focus'));
   $('#focusBtnLabel').textContent = t('focus').split(' / ')[0];
+  $('#navBlog').setAttribute('aria-label', t('navBlog'));
+  $('#navBlog').title = t('navBlog');
+  $('#navBlogLabel').textContent = t('navBlog');
+  $('#navApps').setAttribute('aria-label', t('navApps'));
+  $('#navApps').title = t('navApps');
+  $('#navAppsLabel').textContent = t('navApps');
   $('#modeToggle').setAttribute('aria-label', t('modeLabel'));
   $('#modeToggle').title = t(state.mode === 'dark' ? 'modeToLight' : 'modeToDark');
   $('#aboutLabel').textContent = t('about');
