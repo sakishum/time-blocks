@@ -52,7 +52,7 @@ python3 -m http.server 8000
 | `terms.html` | 中英双语使用条款 |
 | `about.html` | 中英双语使用说明 |
 | `images/time-blocks/time-blocks-og.png` | 1200×630 分享预览图 |
-| `favicon.ico`、`favicon.svg`、`apple-touch-icon.png` | 方块精灵 favicon（16 / 32 / 48 / 180px） |
+| `favicon.ico`、`favicon.svg`、`apple-touch-icon.png` | 几何方块 favicon（16 / 32 / 48 / 180px） |
 | `LICENSE.md` | 本仓库原创内容的版权说明 |
 
 ## 数据与隐私
