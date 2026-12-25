@@ -1583,10 +1583,9 @@ function t(key, vars = {}) {
   return s;
 }
 const fmt = (d, opts) => new Intl.DateTimeFormat(state.lang, { calendar: 'gregory', ...opts }).format(d);
-const fullDate = d => fmt(d, { year: 'numeric', month: 'long', day: 'numeric' });
+const fullDate = d => fmt(d, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
 const shortDate = d => fmt(d, { month: 'short', day: 'numeric' });
 const yearMonth = d => fmt(d, { year: 'numeric', month: 'long' });
-const weekdayLong = d => fmt(d, { weekday: 'long' });
 const weekdayShort = d => fmt(d, { weekday: 'short' });
 
 const VALID_MARK_KEY = /^(day:\d{4}-\d{2}-\d{2}|slot:\d{4}-\d{2}-\d{2}:(?:[0-9]|[1-9][0-9]|1[0-3][0-9])|hour:\d{4}-\d{2}-\d{2}:(?:[01]?[0-9]|2[0-3]))$/;
@@ -1919,7 +1918,7 @@ function buildMonth() {
     if (d.getMonth() !== m) { html += '<div class="cell outside" aria-hidden="true"></div>'; continue; }
     const dateKey = iso(d);
     const key = `day:${dateKey}`;
-    const tip = `${fullDate(d)} · ${weekdayLong(d)}`;
+    const tip = fullDate(d);
     html += `<div class="cell" role="gridcell" data-key="${key}" data-date="${dateKey}" data-tip="${esc(tip)}" aria-label="${esc(tip)}">
       <span class="day-num">${d.getDate()}</span>
       <span class="day-status"></span>
@@ -1942,7 +1941,7 @@ function buildYear() {
       if (day > max) { html += '<div class="cell void" aria-hidden="true"></div>'; continue; }
       const d = new Date(y, m, day);
       const dateKey = iso(d);
-      const tip = `${fullDate(d)} · ${weekdayLong(d)}`;
+      const tip = fullDate(d);
       html += `<div class="cell" role="gridcell" data-key="day:${dateKey}" data-date="${dateKey}" data-tip="${esc(tip)}" aria-label="${esc(tip)}"></div>`;
     }
   }
@@ -2049,7 +2048,7 @@ function update() {
   const a = state.anchor;
   let title = '', sub = '';
   if (state.view === 'day') {
-    title = `${fullDate(a)} · ${weekdayLong(a)}`;
+    title = fullDate(a);
     sub = t('daySub', { n: 144 });
   } else if (state.view === 'week') {
     const s = mondayOf(a), e = addDays(s, 6);
