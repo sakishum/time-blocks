@@ -851,6 +851,7 @@ body.focus[data-view="day"] .grid-day {
       </div>
       <button class="icon-btn" id="focusBtn" title="一屏 / 专注 (Cmd/Ctrl + E)" aria-label="一屏 / 专注" aria-pressed="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3m13-5v3a2 2 0 0 1-2 2h-3"/></svg>
+        <span id="focusBtnLabel">一屏 / 专注</span>
       </button>
     </div>
   </header>
@@ -989,7 +990,7 @@ const THEME_KEY = 'sakishum-time-blocks-theme-v1';
 const LANG_KEY = 'sakishum-time-blocks-lang-v1';
 const DOODLE_KEY = 'sakishum-time-blocks-doodle-v1';
 const VIEW_KEY = 'sakishum-time-blocks-view-v1';
-const FOCUS_KEY = 'sakishum-time-blocks-focus-v1';
+const FOCUS_KEY = 'sakishum-time-blocks-focus-v2';
 
 /* ============================================================
    多语言词库：简中 / English / 日本語 / 한국어 / Tiếng Việt / ภาษาไทย
@@ -1507,18 +1508,28 @@ function loadSavedView() {
   } catch { return null; }
 }
 function loadSavedFocus() {
-  try { return localStorage.getItem(FOCUS_KEY) === '1'; } catch { return false; }
+  try {
+    const saved = localStorage.getItem(FOCUS_KEY);
+    if (saved === '1') return true;
+    if (saved === '0') return false;
+    return null;
+  } catch { return null; }
 }
 
+try { localStorage.removeItem('sakishum-time-blocks-focus-v1'); } catch {}
+const savedFocus = loadSavedFocus();
+const initialView = urlState.view || loadSavedView() || 'day';
+
 const state = {
-  view: urlState.view || loadSavedView() || 'day',
+  view: initialView,
   anchor: urlState.date || startOfDay(new Date()),
   marks: loadMarks(),
   theme: urlState.theme || (() => { try { return localStorage.getItem(THEME_KEY) || 'mint'; } catch { return 'mint'; } })(),
   lang: urlState.lang || detectLang(),
   sharedLang: !!urlState.lang,
   sharedTheme: !!urlState.theme,
-  focus: typeof urlState.focus === 'boolean' ? urlState.focus : loadSavedFocus(),
+  focus: typeof urlState.focus === 'boolean' ? urlState.focus : savedFocus === null ? initialView === 'day' : savedFocus,
+  focusIsAuto: typeof urlState.focus !== 'boolean' && savedFocus === null,
   now: new Date(),
   lastSeenDay: iso(new Date()),
   replay: null,   // { minutes, playing, speed }，虚拟时间
@@ -1623,6 +1634,7 @@ function applyI18n() {
   $('#nextBtn').setAttribute('aria-label', t('next'));
   $('#focusBtn').title = t('focus') + ' (Cmd/Ctrl + E)';
   $('#focusBtn').setAttribute('aria-label', t('focus'));
+  $('#focusBtnLabel').textContent = t('focus');
   $('#aboutLink').textContent = t('about');
   syncFullscreenUI();
   $('#themeGroup').setAttribute('aria-label', t('themeMint') + ' / ' + t('themePeach'));
@@ -1964,6 +1976,10 @@ function fitFocusDayGrid() {
 function render() {
   const hadGridFocus = gridHost.contains(document.activeElement);
   document.body.dataset.view = state.view;
+  if (state.focusIsAuto) {
+    const autoFocus = state.view === 'day';
+    if (state.focus !== autoFocus) setFocus(autoFocus, false);
+  }
   try { localStorage.setItem(VIEW_KEY, state.view); } catch {}
   document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.view === state.view)));
   const builders = { day: buildDay, week: buildWeek, month: buildMonth, year: buildYear };
@@ -1987,7 +2003,7 @@ function syncUrl() {
     if (iso(state.anchor) !== iso(startOfDay(new Date()))) q.set('date', iso(state.anchor));
     if (state.sharedLang) q.set('lang', state.lang);
     if (state.sharedTheme) q.set('theme', state.theme);
-    if (state.focus) q.set('fit', '1');
+    if (state.focus && !state.focusIsAuto) q.set('fit', '1');
     const qs = q.toString();
     history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
   } catch {}
@@ -2373,6 +2389,7 @@ $('#clearBtn').addEventListener('click', () => {
 });
 
 $('#focusBtn').addEventListener('click', () => {
+  state.focusIsAuto = false;
   setFocus(!state.focus);
 });
 let fitFrame = 0;
@@ -2565,7 +2582,7 @@ document.addEventListener('keydown', e => {
 
 applyTheme(state.theme);
 applyI18n();
-setFocus(state.focus);
+setFocus(state.focus, false);
 render();
 </script>
 </body>
