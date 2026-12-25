@@ -26,7 +26,7 @@
   - 周 / 月 / 年保持原有专注布局
   - 退出后恢复原来的 12×12 可读布局
 - 薄荷绿 / 蜜桃橙两套主题
-- 右上角工具栏提供一屏、浏览器 Full screen 与中英双语 About 说明页
+- 右上角工具栏提供一屏、浏览器 Full screen 与 11 种语言的 About 说明页
 - 时光回放、涂鸦和分享链接
 - 11 种界面语言
 - 用 `localStorage` 保存标记、涂鸦、视图、语言、主题和一屏偏好
@@ -49,8 +49,8 @@ python3 -m http.server 8000
 | 文件 | 说明 |
 | --- | --- |
 | `index.html` | 工具本体，HTML / CSS / JS 全部内联 |
-| `terms.html` | 中英双语使用条款 |
-| `about.html` | 中英双语使用说明 |
+| `terms.html` | 中英双语使用条款，页脚与首页一致 |
+| `about.html` | 11 种语言的使用说明，页脚与首页一致 |
 | `images/time-blocks/time-blocks-og.png` | 1200×630 分享预览图 |
 | `favicon.ico`、`favicon.svg`、`apple-touch-icon.png` | 方块时钟 favicon（16 / 32 / 48 / 180px） |
 | `LICENSE.md` | 本仓库原创内容的版权说明 |
