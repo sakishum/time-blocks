@@ -5,7 +5,7 @@
 一个本地优先、零依赖的视觉时间工具。全部界面与逻辑都在一个 `index.html` 里，没有构建步骤、后端、分析脚本或外部资源请求。
 
 - 在线使用：<https://sakishum.com/tools/time-blocks/>
-- About：<https://sakishum.com/tools/time-blocks/about.html>
+- About：<https://sakishum.com/tools/time-blocks/about/>
 - 使用条款：<https://sakishum.com/tools/time-blocks/terms.html>
 - GitHub：<https://github.com/sakishum/time-blocks>
 
@@ -28,6 +28,7 @@
 - 薄荷绿 / 蜜桃橙两套主题，支持浅色 / 深色模式
 - 右上角工具栏提供一屏、浏览器 Full screen 与 12 种语言的 About 说明页
 - 顶栏提供博客（sakishum.com）与应用（app.sakishum.com）导航
+- 语言、一屏和 About 支持干净路径：`/tools/time-blocks/ja/`、`/ja/focus/`、`/ja/about/`
 - 时光回放、涂鸦和分享链接
 - 12 种界面语言
 - 用 `localStorage` 保存标记、涂鸦、视图、语言、主题、明暗模式和一屏偏好
