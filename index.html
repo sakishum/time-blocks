@@ -145,6 +145,7 @@ body::before {
   color: #fff;
   margin-left: 2px;
 }
+.brand-tag[hidden] { display: none; }
 .top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
 .lang-picker { position: relative; }
 .lang-button {
@@ -1054,7 +1055,7 @@ const LANGS = {
     native: 'English',
     title: 'Time Blocks',
     desc: 'Visualize time as blocks: 144 per day, 168 per week, and one per day in a month or year.',
-    brandTag: 'TIME BLOCKS',
+    brandTag: '',
     heroTitle: 'See your time,\nblock by block.',
     heroDesc: '144 blocks in a day, 168 in a week; in a month or a year, each block is one day.\nWatch them fill up — and see how much is left.',
     heroProgress: '{pct}% of today has passed',
@@ -1641,7 +1642,9 @@ function applyI18n() {
   };
   const ogLocale = $('meta[property="og:locale"]');
   if (ogLocale) ogLocale.content = ogLocales[state.lang] || 'en_US';
-  $('#brandTag').textContent = t('brandTag');
+  const brandTagText = t('brandTag');
+  $('#brandTag').textContent = brandTagText;
+  $('#brandTag').hidden = !brandTagText;
   $('#brandHome').setAttribute('aria-label', t('homeToday'));
   $('#heroTitle').textContent = joinHeroLines(t('heroTitle'));
   $('#heroDesc').textContent = joinHeroLines(t('heroDesc'));
