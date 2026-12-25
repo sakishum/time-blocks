@@ -282,6 +282,24 @@ html[lang="th"] body { line-height: 1.65; }
   gap: 10px;
   margin-top: 12px;
 }
+.hero-tools { display: inline-flex; align-items: center; gap: 7px; min-height: 33px; padding: 0 2px; }
+.hero-link {
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.4;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.hero-link:hover { color: var(--muted); }
+.hero-sep { color: var(--muted); font-size: 12px; }
+.hero-link[hidden], .hero-sep[hidden] { display: none; }
 .pill {
   display: inline-flex;
   align-items: center;
@@ -798,6 +816,7 @@ body.focus[data-view="day"] .grid-day {
   .grid-month .cell:hover .day-jump { opacity: 1; transform: none; }
   .hero h1 { font-size: 32px; }
   .hero p { font-size: 13px; }
+  #heroDesc { display: none; }
 }
 </style>
 </head>
@@ -842,6 +861,11 @@ body.focus[data-view="day"] .grid-day {
     <div class="hero-pills">
       <span class="pill pill-pass" id="heroProgress">→ <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> 今天已过去 0%</span>
       <span class="pill pill-mark" id="heroMarks" aria-live="polite" aria-atomic="true">→ <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg> 已标记 0 格</span>
+      <span class="hero-tools">
+        <button type="button" class="hero-link" id="fullscreenBtn" aria-label="全屏" aria-pressed="false"><span id="fullscreenLabel">全屏</span></button>
+        <span class="hero-sep" id="fullscreenSep" aria-hidden="true">·</span>
+        <a class="hero-link" id="aboutLink" href="./about.html">关于</a>
+      </span>
     </div>
   </section>
 
@@ -982,7 +1006,7 @@ const LANGS = {
     heroProgress: '今天已过去 {pct}%',
     heroMarks: '已标记 {n} 格',
     tabDay: '日', tabWeek: '周', tabMonth: '月', tabYear: '年',
-    today: '今天', prev: '上一页', next: '下一页', focus: '一屏 / 专注',
+    today: '今天', prev: '上一页', next: '下一页', focus: '一屏 / 专注', fullScreen: '全屏', exitFullScreen: '退出全屏', about: '关于',
     themeMint: '薄荷绿主题', themePeach: '蜜桃橙主题', language: '切换语言', tablist: '时间范围',
     daySub: '{n} 个方块 · 每格代表 10 分钟',
     weekSub: '{y} · {n} 个方块 · 每格代表 1 小时',
@@ -1012,7 +1036,7 @@ const LANGS = {
     heroProgress: '{pct}% of today has passed',
     heroMarks: '{n} marked',
     tabDay: 'Day', tabWeek: 'Week', tabMonth: 'Month', tabYear: 'Year',
-    today: 'Today', prev: 'Previous', next: 'Next', focus: 'One-screen / focus',
+    today: 'Today', prev: 'Previous', next: 'Next', focus: 'One-screen / focus', fullScreen: 'Full screen', exitFullScreen: 'Exit full screen', about: 'About',
     themeMint: 'Mint theme', themePeach: 'Peach theme', language: 'Change language', tablist: 'Time range',
     daySub: '{n} blocks · 10 minutes each',
     weekSub: '{y} · {n} blocks · 1 hour each',
@@ -1042,7 +1066,7 @@ const LANGS = {
     heroProgress: '今日は {pct}% 経過',
     heroMarks: '{n} マスをマーク',
     tabDay: '日', tabWeek: '週', tabMonth: '月', tabYear: '年',
-    today: '今日', prev: '前へ', next: '次へ', focus: '一画面 / 集中モード',
+    today: '今日', prev: '前へ', next: '次へ', focus: '一画面 / 集中モード', fullScreen: 'フルスクリーン', exitFullScreen: 'フルスクリーンを終了', about: 'このツールについて',
     themeMint: 'ミントテーマ', themePeach: 'ピーチテーマ', language: '言語を切り替える', tablist: '期間',
     daySub: '{n} マス · 1 マス = 10 分',
     weekSub: '{y} · {n} マス · 1 マス = 1 時間',
@@ -1072,7 +1096,7 @@ const LANGS = {
     heroProgress: '오늘 {pct}% 경과',
     heroMarks: '{n}칸 표시',
     tabDay: '일', tabWeek: '주', tabMonth: '월', tabYear: '년',
-    today: '오늘', prev: '이전', next: '다음', focus: '한 화면 / 집중 모드',
+    today: '오늘', prev: '이전', next: '다음', focus: '한 화면 / 집중 모드', fullScreen: '전체 화면', exitFullScreen: '전체 화면 종료', about: '소개',
     themeMint: '민트 테마', themePeach: '피치 테마', language: '언어 변경', tablist: '기간',
     daySub: '{n}칸 · 한 칸 = 10분',
     weekSub: '{y} · {n}칸 · 한 칸 = 1시간',
@@ -1102,7 +1126,7 @@ const LANGS = {
     heroProgress: 'Hôm nay đã qua {pct}%',
     heroMarks: 'Đã đánh dấu {n} ô',
     tabDay: 'Ngày', tabWeek: 'Tuần', tabMonth: 'Tháng', tabYear: 'Năm',
-    today: 'Hôm nay', prev: 'Trước', next: 'Sau', focus: 'Một màn hình / tập trung',
+    today: 'Hôm nay', prev: 'Trước', next: 'Sau', focus: 'Một màn hình / tập trung', fullScreen: 'Toàn màn hình', exitFullScreen: 'Thoát toàn màn hình', about: 'Giới thiệu',
     themeMint: 'Chủ đề bạc hà', themePeach: 'Chủ đề đào', language: 'Đổi ngôn ngữ', tablist: 'Khoảng thời gian',
     daySub: '{n} ô · mỗi ô = 10 phút',
     weekSub: '{y} · {n} ô · mỗi ô = 1 giờ',
@@ -1132,7 +1156,7 @@ const LANGS = {
     heroProgress: 'วันนี้ผ่านไปแล้ว {pct}%',
     heroMarks: 'ทำเครื่องหมาย {n} ช่อง',
     tabDay: 'วัน', tabWeek: 'สัปดาห์', tabMonth: 'เดือน', tabYear: 'ปี',
-    today: 'วันนี้', prev: 'ก่อนหน้า', next: 'ถัดไป', focus: 'หนึ่งหน้าจอ / โฟกัส',
+    today: 'วันนี้', prev: 'ก่อนหน้า', next: 'ถัดไป', focus: 'หนึ่งหน้าจอ / โฟกัส', fullScreen: 'เต็มหน้าจอ', exitFullScreen: 'ออกจากเต็มหน้าจอ', about: 'เกี่ยวกับ',
     themeMint: 'โทนมินต์', themePeach: 'โทนพีช', language: 'เปลี่ยนภาษา', tablist: 'ช่วงเวลา',
     daySub: '{n} ช่อง · 1 ช่อง = 10 นาที',
     weekSub: '{y} · {n} ช่อง · 1 ช่อง = 1 ชั่วโมง',
@@ -1162,7 +1186,7 @@ const LANGS = {
     heroProgress: '今天已過去 {pct}%',
     heroMarks: '已標記 {n} 格',
     tabDay: '日', tabWeek: '週', tabMonth: '月', tabYear: '年',
-    today: '今天', prev: '上一頁', next: '下一頁', focus: '一屏 / 專注',
+    today: '今天', prev: '上一頁', next: '下一頁', focus: '一屏 / 專注', fullScreen: '全螢幕', exitFullScreen: '退出全螢幕', about: '關於',
     themeMint: '薄荷綠主題', themePeach: '蜜桃橙主題', language: '切換語言', tablist: '時間範圍',
     daySub: '{n} 個方塊 · 每格代表 10 分鐘',
     weekSub: '{y} · {n} 個方塊 · 每格代表 1 小時',
@@ -1192,7 +1216,7 @@ const LANGS = {
     heroProgress: 'Прошло {pct}% дня',
     heroMarks: 'Отмечено {n} кв.',
     tabDay: 'День', tabWeek: 'Неделя', tabMonth: 'Месяц', tabYear: 'Год',
-    today: 'Сегодня', prev: 'Назад', next: 'Вперёд', focus: 'Один экран / фокус',
+    today: 'Сегодня', prev: 'Назад', next: 'Вперёд', focus: 'Один экран / фокус', fullScreen: 'Во весь экран', exitFullScreen: 'Выйти из полноэкранного режима', about: 'О проекте',
     themeMint: 'Мятная тема', themePeach: 'Персиковая тема', language: 'Сменить язык', tablist: 'Период',
     daySub: '{n} кв. · 1 кв. = 10 минут',
     weekSub: '{y} · {n} кв. · 1 кв. = 1 час',
@@ -1222,7 +1246,7 @@ const LANGS = {
     heroProgress: '{pct}% des Tages vorbei',
     heroMarks: '{n} Blöcke markiert',
     tabDay: 'Tag', tabWeek: 'Woche', tabMonth: 'Monat', tabYear: 'Jahr',
-    today: 'Heute', prev: 'Zurück', next: 'Weiter', focus: 'Ein Bildschirm / Fokus',
+    today: 'Heute', prev: 'Zurück', next: 'Weiter', focus: 'Ein Bildschirm / Fokus', fullScreen: 'Vollbild', exitFullScreen: 'Vollbild beenden', about: 'Über',
     themeMint: 'Minzfarbe', themePeach: 'Pfirsichfarbe', language: 'Sprache wechseln', tablist: 'Zeitraum',
     daySub: '{n} Blöcke · je 10 Minuten',
     weekSub: '{y} · {n} Blöcke · je 1 Stunde',
@@ -1252,7 +1276,7 @@ const LANGS = {
     heroProgress: '{pct}% del día transcurrido',
     heroMarks: '{n} bloques marcados',
     tabDay: 'Día', tabWeek: 'Semana', tabMonth: 'Mes', tabYear: 'Año',
-    today: 'Hoy', prev: 'Anterior', next: 'Siguiente', focus: 'Una pantalla / enfoque',
+    today: 'Hoy', prev: 'Anterior', next: 'Siguiente', focus: 'Una pantalla / enfoque', fullScreen: 'Pantalla completa', exitFullScreen: 'Salir de pantalla completa', about: 'Acerca de',
     themeMint: 'Tema menta', themePeach: 'Tema melocotón', language: 'Cambiar idioma', tablist: 'Periodo',
     daySub: '{n} bloques · 10 minutos cada uno',
     weekSub: '{y} · {n} bloques · 1 hora cada uno',
@@ -1282,7 +1306,7 @@ const LANGS = {
     heroProgress: '{pct}% do dia decorrido',
     heroMarks: '{n} blocos marcados',
     tabDay: 'Dia', tabWeek: 'Semana', tabMonth: 'Mês', tabYear: 'Ano',
-    today: 'Hoje', prev: 'Anterior', next: 'Próximo', focus: 'Uma tela / foco',
+    today: 'Hoje', prev: 'Anterior', next: 'Próximo', focus: 'Uma tela / foco', fullScreen: 'Tela cheia', exitFullScreen: 'Sair da tela cheia', about: 'Sobre',
     themeMint: 'Tema menta', themePeach: 'Tema pêssego', language: 'Trocar idioma', tablist: 'Período',
     daySub: '{n} blocos · 10 minutos cada',
     weekSub: '{y} · {n} blocos · 1 hora cada',
@@ -1531,6 +1555,40 @@ function setFocus(on, persist = true) {
   if (persist && !state.replay && !state.doodle) syncUrl();
 }
 
+function isFullscreenActive() {
+  return !!(document.fullscreenElement || document.webkitFullscreenElement);
+}
+
+function syncFullscreenUI() {
+  const button = $('#fullscreenBtn');
+  if (!button) return;
+  const active = isFullscreenActive();
+  const supported = !!(
+    document.fullscreenEnabled ||
+    document.documentElement.requestFullscreen ||
+    document.documentElement.webkitRequestFullscreen
+  );
+  const hidden = !supported && !active;
+  button.hidden = hidden;
+  $('#fullscreenSep').hidden = hidden;
+  const label = t(active ? 'exitFullScreen' : 'fullScreen');
+  $('#fullscreenLabel').textContent = label;
+  button.setAttribute('aria-label', label);
+  button.setAttribute('aria-pressed', String(active));
+  button.title = label;
+}
+
+function toggleFullscreen() {
+  if (isFullscreenActive()) {
+    const exit = document.exitFullscreen || document.webkitExitFullscreen;
+    if (exit) Promise.resolve(exit.call(document)).catch(() => {});
+    return;
+  }
+  const el = document.documentElement;
+  const request = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (request) Promise.resolve(request.call(el)).catch(() => {});
+}
+
 function joinHeroLines(text) {
   return text.replace(/\n/g, (match, offset, source) =>
     /[\u3000-\u9fff\uff00-\uffef\u2026]/.test(source[offset - 1] || '') ? '' : ' ');
@@ -1565,6 +1623,8 @@ function applyI18n() {
   $('#nextBtn').setAttribute('aria-label', t('next'));
   $('#focusBtn').title = t('focus') + ' (Cmd/Ctrl + E)';
   $('#focusBtn').setAttribute('aria-label', t('focus'));
+  $('#aboutLink').textContent = t('about');
+  syncFullscreenUI();
   $('#themeGroup').setAttribute('aria-label', t('themeMint') + ' / ' + t('themePeach'));
   document.querySelector('[data-theme-set="mint"]').setAttribute('aria-label', t('themeMint'));
   document.querySelector('[data-theme-set="peach"]').setAttribute('aria-label', t('themePeach'));
@@ -2321,6 +2381,9 @@ window.addEventListener('resize', () => {
   cancelAnimationFrame(fitFrame);
   fitFrame = requestAnimationFrame(fitFocusDayGrid);
 });
+$('#fullscreenBtn').addEventListener('click', toggleFullscreen);
+document.addEventListener('fullscreenchange', syncFullscreenUI);
+document.addEventListener('webkitfullscreenchange', syncFullscreenUI);
 
 /* ---------- 玩法入口与回放事件 ---------- */
 function closePlayMenu() {

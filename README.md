@@ -5,6 +5,7 @@
 一个本地优先、零依赖的视觉时间工具。全部界面与逻辑都在一个 `index.html` 里，没有构建步骤、后端、分析脚本或外部资源请求。
 
 - 在线使用：<https://sakishum.com/tools/time-blocks/>
+- About：<https://sakishum.com/tools/time-blocks/about.html>
 - 使用条款：<https://sakishum.com/tools/time-blocks/terms.html>
 - GitHub：<https://github.com/sakishum/time-blocks>
 
@@ -23,6 +24,7 @@
   - 周 / 月 / 年保持原有专注布局
   - 退出后恢复原来的 12×12 可读布局
 - 薄荷绿 / 蜜桃橙两套主题
+- 浏览器 Full screen 与中英双语 About 说明页
 - 时光回放、涂鸦和分享链接
 - 11 种界面语言
 - 用 `localStorage` 保存标记、涂鸦、视图、语言、主题和一屏偏好
@@ -46,6 +48,7 @@ python3 -m http.server 8000
 | --- | --- |
 | `index.html` | 工具本体，HTML / CSS / JS 全部内联 |
 | `terms.html` | 中英双语使用条款 |
+| `about.html` | 中英双语使用说明 |
 | `images/time-blocks/time-blocks-og.png` | 1200×630 分享预览图 |
 | `favicon.ico`、`favicon.svg`、`apple-touch-icon.png` | 方块精灵 favicon（16 / 32 / 48 / 180px） |
 | `LICENSE.md` | 本仓库原创内容的版权说明 |
