@@ -145,7 +145,7 @@ body::before {
   color: #fff;
   margin-left: 2px;
 }
-.top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
 .lang-picker { position: relative; }
 .lang-button {
   position: relative;
@@ -237,6 +237,42 @@ body::before {
 .icon-btn:active { transform: translateY(0); }
 .icon-btn svg { width: 16px; height: 16px; display: block; }
 .icon-btn.is-active { background: var(--ink); color: #fff; border-color: var(--ink); }
+.top-divider { width: 1px; height: 24px; flex: none; background: var(--line-strong); }
+.top-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .92);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .03);
+}
+.top-tool {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease;
+}
+.top-tool svg { width: 14px; height: 14px; flex: none; display: block; }
+.top-tool:hover { background: var(--pass-soft); color: var(--pass-ink); }
+.top-tool[aria-pressed="true"], .top-tool.is-active { background: var(--ink); color: #fff; }
+.top-tool[aria-pressed="true"]:hover, .top-tool.is-active:hover { background: #2a2a2a; color: #fff; }
+.top-tool[hidden] { display: none; }
 .swatches { display: inline-flex; gap: 6px; padding: 4px; border-radius: 999px; background: rgba(255,255,255,.9); border: 1.5px solid var(--line-strong); }
 .swatch {
   width: 24px; height: 24px; border-radius: 50%;
@@ -282,42 +318,6 @@ html[lang="th"] body { line-height: 1.65; }
   gap: 10px;
   margin-top: 12px;
 }
-.hero-tools {
-  display: inline-flex;
-  align-items: center;
-  gap: 0;
-  min-height: 35px;
-  padding: 2px;
-  border: 1.5px solid var(--line-strong);
-  border-radius: 999px;
-  background: var(--card);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, .03);
-}
-.hero-tool {
-  appearance: none;
-  border: 0;
-  background: transparent;
-  padding: 0 11px;
-  color: var(--ink);
-  font: inherit;
-  font-size: 12px;
-  font-weight: 800;
-  line-height: 1;
-  height: 28px;
-  border-radius: 999px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  text-decoration: none;
-  cursor: pointer;
-  transition: background .15s ease, color .15s ease;
-}
-.hero-tool svg { width: 14px; height: 14px; flex: none; display: block; }
-.hero-tool:hover { background: var(--pass-soft); color: var(--pass-ink); }
-.hero-tool[aria-pressed="true"] { background: var(--ink); color: #fff; }
-.hero-tool[aria-pressed="true"]:hover { background: #2a2a2a; color: #fff; }
-.hero-tool-sep { width: 1px; height: 16px; flex: none; background: var(--line-strong); }
-.hero-tool[hidden], .hero-tool-sep[hidden] { display: none; }
 .pill {
   display: inline-flex;
   align-items: center;
@@ -811,7 +811,14 @@ body.focus[data-view="day"] .grid-day {
   .footer { grid-template-columns: 1fr; gap: 14px; padding: 18px; border-radius: 22px; }
   .footer-side { align-items: flex-start; text-align: left; }
   .footer-socials { justify-content: flex-start; }
-  .topbar { margin-bottom: 24px; }
+  .topbar { margin-bottom: 24px; gap: 8px; }
+  .brand-tag { display: none; }
+  .top-actions { display: contents; }
+  .top-divider { display: none; }
+  .lang-picker { margin-left: auto; }
+  .top-tools { margin-left: auto; }
+  .top-tool-label-wide { display: none; }
+  .top-tool { padding: 0 9px; }
   .board { padding: 18px 16px; border-radius: 26px; }
   .tabs { width: 100%; justify-content: space-between; }
   .tab { flex: 1; padding: 9px 6px; font-size: 14px; justify-content: center; }
@@ -866,10 +873,15 @@ body.focus[data-view="day"] .grid-day {
         <button class="swatch mint" data-theme-set="mint" aria-label="薄荷绿主题" aria-pressed="true"></button>
         <button class="swatch peach" data-theme-set="peach" aria-label="蜜桃橙主题" aria-pressed="false"></button>
       </div>
-      <button class="icon-btn" id="focusBtn" title="一屏 / 专注 (Cmd/Ctrl + E)" aria-label="一屏 / 专注" aria-pressed="false">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3m13-5v3a2 2 0 0 1-2 2h-3"/></svg>
-        <span id="focusBtnLabel">一屏</span>
-      </button>
+      <span class="top-divider" aria-hidden="true"></span>
+      <div class="top-tools">
+        <button type="button" class="top-tool" id="focusBtn" title="一屏 / 专注 (Cmd/Ctrl + E)" aria-label="一屏 / 专注" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3m13-5v3a2 2 0 0 1-2 2h-3"/></svg>
+          <span id="focusBtnLabel">一屏</span>
+        </button>
+        <button type="button" class="top-tool" id="fullscreenBtn" aria-label="全屏" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5M3 3l6 6M16 3h5v5M21 3l-6 6M8 21H3v-5M3 21l6-6M16 21h5v-5M21 21l-6-6"/></svg><span class="top-tool-label-wide" id="fullscreenLabel">全屏</span></button>
+        <a class="top-tool" id="aboutLink" href="./about.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.5" r="1.25" fill="currentColor" stroke="none"/></svg><span class="top-tool-label-wide" id="aboutLabel">关于</span></a>
+      </div>
     </div>
   </header>
 
@@ -879,11 +891,6 @@ body.focus[data-view="day"] .grid-day {
     <div class="hero-pills">
       <span class="pill pill-pass" id="heroProgress">→ <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> 今天已过去 0%</span>
       <span class="pill pill-mark" id="heroMarks" aria-live="polite" aria-atomic="true">→ <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg> 已标记 0 格</span>
-      <span class="hero-tools">
-        <button type="button" class="hero-tool" id="fullscreenBtn" aria-label="全屏" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5M3 3l6 6M16 3h5v5M21 3l-6 6M8 21H3v-5M3 21l6-6M16 21h5v-5M21 21l-6-6"/></svg><span id="fullscreenLabel">全屏</span></button>
-        <span class="hero-tool-sep" id="fullscreenSep" aria-hidden="true"></span>
-        <a class="hero-tool" id="aboutLink" href="./about.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.5" r="1.25" fill="currentColor" stroke="none"/></svg><span id="aboutLabel">关于</span></a>
-      </span>
     </div>
   </section>
 
@@ -1597,7 +1604,6 @@ function syncFullscreenUI() {
   );
   const hidden = !supported && !active;
   button.hidden = hidden;
-  $('#fullscreenSep').hidden = hidden;
   const label = t(active ? 'exitFullScreen' : 'fullScreen');
   $('#fullscreenLabel').textContent = label;
   button.setAttribute('aria-label', label);
@@ -1652,6 +1658,8 @@ function applyI18n() {
   $('#focusBtn').setAttribute('aria-label', t('focus'));
   $('#focusBtnLabel').textContent = t('focus').split(' / ')[0];
   $('#aboutLabel').textContent = t('about');
+  $('#aboutLink').setAttribute('aria-label', t('about'));
+  $('#aboutLink').title = t('about');
   syncFullscreenUI();
   $('#themeGroup').setAttribute('aria-label', t('themeMint') + ' / ' + t('themePeach'));
   document.querySelector('[data-theme-set="mint"]').setAttribute('aria-label', t('themeMint'));
