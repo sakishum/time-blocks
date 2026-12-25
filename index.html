@@ -282,24 +282,42 @@ html[lang="th"] body { line-height: 1.65; }
   gap: 10px;
   margin-top: 12px;
 }
-.hero-tools { display: inline-flex; align-items: center; gap: 7px; min-height: 33px; padding: 0 2px; }
-.hero-link {
+.hero-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  min-height: 35px;
+  padding: 2px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .03);
+}
+.hero-tool {
   appearance: none;
   border: 0;
-  background: none;
-  padding: 0;
+  background: transparent;
+  padding: 0 11px;
   color: var(--ink);
   font: inherit;
   font-size: 12px;
   font-weight: 800;
-  line-height: 1.4;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  line-height: 1;
+  height: 28px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
   cursor: pointer;
+  transition: background .15s ease, color .15s ease;
 }
-.hero-link:hover { color: var(--muted); }
-.hero-sep { color: var(--muted); font-size: 12px; }
-.hero-link[hidden], .hero-sep[hidden] { display: none; }
+.hero-tool svg { width: 14px; height: 14px; flex: none; display: block; }
+.hero-tool:hover { background: var(--pass-soft); color: var(--pass-ink); }
+.hero-tool[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.hero-tool[aria-pressed="true"]:hover { background: #2a2a2a; color: #fff; }
+.hero-tool-sep { width: 1px; height: 16px; flex: none; background: var(--line-strong); }
+.hero-tool[hidden], .hero-tool-sep[hidden] { display: none; }
 .pill {
   display: inline-flex;
   align-items: center;
@@ -863,9 +881,9 @@ body.focus[data-view="day"] .grid-day {
       <span class="pill pill-pass" id="heroProgress">→ <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> 今天已过去 0%</span>
       <span class="pill pill-mark" id="heroMarks" aria-live="polite" aria-atomic="true">→ <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg> 已标记 0 格</span>
       <span class="hero-tools">
-        <button type="button" class="hero-link" id="fullscreenBtn" aria-label="全屏" aria-pressed="false"><span id="fullscreenLabel">全屏</span></button>
-        <span class="hero-sep" id="fullscreenSep" aria-hidden="true">·</span>
-        <a class="hero-link" id="aboutLink" href="./about.html">关于</a>
+        <button type="button" class="hero-tool" id="fullscreenBtn" aria-label="全屏" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5M3 3l6 6M16 3h5v5M21 3l-6 6M8 21H3v-5M3 21l6-6M16 21h5v-5M21 21l-6-6"/></svg><span id="fullscreenLabel">全屏</span></button>
+        <span class="hero-tool-sep" id="fullscreenSep" aria-hidden="true"></span>
+        <a class="hero-tool" id="aboutLink" href="./about.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.5" r="1.25" fill="currentColor" stroke="none"/></svg><span id="aboutLabel">关于</span></a>
       </span>
     </div>
   </section>
@@ -1636,7 +1654,7 @@ function applyI18n() {
   $('#focusBtn').title = t('focus') + ' (Cmd/Ctrl + E)';
   $('#focusBtn').setAttribute('aria-label', t('focus'));
   $('#focusBtnLabel').textContent = t('focus').split(' / ')[0];
-  $('#aboutLink').textContent = t('about');
+  $('#aboutLabel').textContent = t('about');
   syncFullscreenUI();
   $('#themeGroup').setAttribute('aria-label', t('themeMint') + ' / ' + t('themePeach'));
   document.querySelector('[data-theme-set="mint"]').setAttribute('aria-label', t('themeMint'));
