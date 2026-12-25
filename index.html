@@ -908,8 +908,10 @@ body.focus .grid-day { max-width: min(88vh, 1000px); }
 /* 日视图进入专注后改用 16×9，宽度由剩余视口高度算出，保证 144 格一屏放下。 */
 body.focus[data-view="day"] .grid-day {
   grid-template-columns: repeat(16, minmax(0, 1fr));
-  max-width: 900px;
+  max-width: 100%;
 }
+body.is-fullscreen.focus .page { min-height: 100dvh; display: flex; flex-direction: column; }
+body.is-fullscreen.focus .board { margin-block: auto; }
 
 :focus-visible { outline: 3px solid var(--pass-solid); outline-offset: 2px; }
 
@@ -1808,6 +1810,7 @@ function syncFullscreenUI() {
   const button = $('#fullscreenBtn');
   if (!button) return;
   const active = isFullscreenActive();
+  document.body.classList.toggle('is-fullscreen', active);
   const supported = !!(
     document.fullscreenEnabled ||
     document.documentElement.requestFullscreen ||
@@ -1820,6 +1823,7 @@ function syncFullscreenUI() {
   button.setAttribute('aria-label', label);
   button.setAttribute('aria-pressed', String(active));
   button.title = label;
+  if (state.focus && state.view === 'day') requestAnimationFrame(fitFocusDayGrid);
 }
 
 function toggleFullscreen() {
@@ -2210,7 +2214,12 @@ function fitFocusDayGrid() {
   const rows = Math.ceil(grid.children.length / columns);
   const colGap = parseFloat(style.columnGap) || 0;
   const rowGap = parseFloat(style.rowGap) || colGap;
-  const extra = document.documentElement.scrollHeight - grid.getBoundingClientRect().height;
+  const page = document.querySelector('.page');
+  const savedMinHeight = page.style.minHeight;
+  page.style.minHeight = '0px';
+  const pageHeight = page.getBoundingClientRect().height;
+  page.style.minHeight = savedMinHeight;
+  const extra = pageHeight - grid.getBoundingClientRect().height;
   const available = window.innerHeight - extra - 2;
   if (available <= 0) return;
   const cell = (available - (rows - 1) * rowGap) / rows;
