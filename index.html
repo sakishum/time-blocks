@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-mode="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,6 +10,21 @@
 <link rel="icon" href="./favicon.svg?v=3" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=3">
 <meta name="theme-color" content="#f1f1f1">
+<script>
+(() => {
+  try {
+    const query = new URLSearchParams(location.search).get('mode');
+    const saved = localStorage.getItem('sakishum-time-blocks-mode-v1');
+    const systemDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const mode = (query === 'dark' || query === 'light') ? query
+      : (saved === 'dark' || saved === 'light') ? saved
+      : systemDark ? 'dark' : 'light';
+    document.documentElement.dataset.mode = mode;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', mode === 'dark' ? '#0d1511' : '#f1f1f1');
+  } catch {}
+})();
+</script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Saki's 研究记录">
 <meta property="og:locale" content="zh_CN">
@@ -36,6 +51,18 @@
   --muted: #707070;
   --line: #ebebeb;
   --line-strong: #d9d9d9;
+  --control-bg: rgba(255, 255, 255, .92);
+  --segment-bg: #f5f5f5;
+  --cell-bg: #ffffff;
+  --cell-border: #dcdcdc;
+  --inverse-bg: #0b0b0b;
+  --inverse-ink: #ffffff;
+  --inverse-hover: #2a2a2a;
+  --page-top: #f8f8f8;
+  --page-bottom: #efefef;
+  --page-line: rgba(0, 0, 0, .022);
+  --noise-opacity: .22;
+  --poster-dot: rgba(0, 0, 0, .055);
 
   --mint-bg: #b2f0c6;
   --mint-soft: #d9f8e1;
@@ -74,6 +101,41 @@ body[data-theme="peach"] {
   --mark-solid: var(--mint-solid);
 }
 
+html[data-mode="dark"] {
+  color-scheme: dark;
+  --paper: #0d1511;
+  --paper-dot: rgba(178, 240, 198, .14);
+  --card: #16211a;
+  --ink: #eef7f1;
+  --ink-soft: #d7e5da;
+  --muted: #93a69a;
+  --line: #2b3b31;
+  --line-strong: #3c5043;
+  --control-bg: rgba(22, 33, 26, .94);
+  --segment-bg: #1c2a22;
+  --cell-bg: #1a2720;
+  --cell-border: #34473b;
+  --inverse-bg: #e7f8ed;
+  --inverse-ink: #0a1c11;
+  --inverse-hover: #ffffff;
+  --page-top: #111a15;
+  --page-bottom: #0b110e;
+  --page-line: rgba(255, 255, 255, .028);
+  --noise-opacity: .12;
+  --poster-dot: rgba(255, 255, 255, .08);
+  --mint-bg: #2f674a;
+  --mint-soft: #1c3828;
+  --mint-ink: #d9fae5;
+  --mint-solid: #6ddf9c;
+  --peach-bg: #684226;
+  --peach-soft: #34261b;
+  --peach-ink: #ffe4ca;
+  --peach-solid: #e7a75c;
+  --shadow-card: 0 20px 50px rgba(0, 0, 0, .38), 0 2px 10px rgba(0, 0, 0, .25);
+  --shadow-pill: 0 4px 14px rgba(0, 0, 0, .25);
+}
+html[data-mode="light"] { color-scheme: light; }
+
 * { box-sizing: border-box; }
 ::selection { background: var(--pass-bg); }
 
@@ -83,8 +145,8 @@ body {
   background-color: var(--paper);
   background-image:
     radial-gradient(circle at 1px 1px, var(--paper-dot) 1px, transparent 0),
-    repeating-linear-gradient(to bottom, rgba(0, 0, 0, .022) 0 1px, transparent 1px 26px),
-    linear-gradient(180deg, #f8f8f8 0%, #efefef 100%);
+    repeating-linear-gradient(to bottom, var(--page-line) 0 1px, transparent 1px 26px),
+    linear-gradient(180deg, var(--page-top) 0%, var(--page-bottom) 100%);
   background-size: 15px 15px, 100% 26px, 100% 100%;
   font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN",
     "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "PingFang SC", "Noto Sans CJK SC",
@@ -98,7 +160,7 @@ body::before {
   inset: 0;
   pointer-events: none;
   z-index: 0;
-  opacity: .22;
+  opacity: var(--noise-opacity);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");
 }
 
@@ -141,8 +203,8 @@ body::before {
   letter-spacing: .06em;
   padding: 3px 9px;
   border-radius: 999px;
-  background: var(--ink);
-  color: #fff;
+  background: var(--inverse-bg);
+  color: var(--inverse-ink);
   margin-left: 2px;
 }
 .brand-tag[hidden] { display: none; }
@@ -157,7 +219,7 @@ body::before {
   padding: 0 30px 0 12px;
   border: 1.5px solid var(--line-strong);
   border-radius: 999px;
-  background: rgba(255, 255, 255, .92);
+  background: var(--control-bg);
   color: var(--ink);
   box-shadow: 0 2px 6px rgba(0, 0, 0, .03);
   font: inherit;
@@ -218,7 +280,7 @@ body::before {
 .lang-option[aria-selected="true"] .lang-check { visibility: visible; }
 .icon-btn {
   border: 1.5px solid var(--line-strong);
-  background: rgba(255, 255, 255, .92);
+  background: var(--control-bg);
   color: var(--ink);
   height: 38px;
   min-width: 38px;
@@ -237,7 +299,7 @@ body::before {
 .icon-btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-pill); }
 .icon-btn:active { transform: translateY(0); }
 .icon-btn svg { width: 16px; height: 16px; display: block; }
-.icon-btn.is-active { background: var(--ink); color: #fff; border-color: var(--ink); }
+.icon-btn.is-active { background: var(--inverse-bg); color: var(--inverse-ink); border-color: var(--inverse-bg); }
 .top-divider { width: 1px; height: 24px; flex: none; background: var(--line-strong); }
 .top-tools {
   display: inline-flex;
@@ -246,7 +308,7 @@ body::before {
   padding: 2px;
   border: 1.5px solid var(--line-strong);
   border-radius: 999px;
-  background: rgba(255, 255, 255, .92);
+  background: var(--control-bg);
   box-shadow: 0 2px 6px rgba(0, 0, 0, .03);
 }
 .top-tool {
@@ -271,10 +333,10 @@ body::before {
 }
 .top-tool svg { width: 14px; height: 14px; flex: none; display: block; }
 .top-tool:hover { background: var(--pass-soft); color: var(--pass-ink); }
-.top-tool[aria-pressed="true"], .top-tool.is-active { background: var(--ink); color: #fff; }
-.top-tool[aria-pressed="true"]:hover, .top-tool.is-active:hover { background: #2a2a2a; color: #fff; }
+.top-tool[aria-pressed="true"], .top-tool.is-active { background: var(--inverse-bg); color: var(--inverse-ink); }
+.top-tool[aria-pressed="true"]:hover, .top-tool.is-active:hover { background: var(--inverse-hover); color: var(--inverse-ink); }
 .top-tool[hidden] { display: none; }
-.swatches { display: inline-flex; gap: 6px; padding: 4px; border-radius: 999px; background: rgba(255,255,255,.9); border: 1.5px solid var(--line-strong); }
+.swatches { display: inline-flex; gap: 6px; padding: 4px; border-radius: 999px; background: var(--control-bg); border: 1.5px solid var(--line-strong); }
 .swatch {
   width: 24px; height: 24px; border-radius: 50%;
   border: 2px solid transparent; cursor: pointer; padding: 0;
@@ -285,6 +347,46 @@ body::before {
 .swatch.peach { background: var(--peach-bg); border-color: var(--peach-solid); }
 .swatch.mint[aria-pressed="true"] { border-color: var(--mint-ink); }
 .swatch.peach[aria-pressed="true"] { border-color: var(--peach-ink); }
+.mode-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 60px;
+  height: 38px;
+  flex: none;
+  padding: 0 8px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--control-bg);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .03);
+  cursor: pointer;
+}
+.mode-toggle:hover { border-color: var(--ink); }
+.mode-thumb {
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: var(--pass-bg);
+  transition: transform .22s ease;
+}
+.mode-toggle[aria-pressed="true"] .mode-thumb { transform: translateX(22px); }
+.mode-icon {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+  transition: color .2s ease;
+}
+.mode-icon svg { width: 14px; height: 14px; display: block; }
+.mode-toggle[aria-pressed="false"] .mode-sun,
+.mode-toggle[aria-pressed="true"] .mode-moon { color: var(--pass-ink); }
 
 /* ============================================================
    Hero
@@ -356,7 +458,7 @@ html[lang="th"] body { line-height: 1.65; }
 .tabs {
   display: inline-flex;
   gap: 6px;
-  background: #f5f5f5;
+  background: var(--segment-bg);
   padding: 5px;
   border-radius: 999px;
 }
@@ -416,7 +518,7 @@ html[lang="th"] body { line-height: 1.65; }
   color: var(--muted);
   padding: 7px 12px;
   border-radius: 999px;
-  background: #f5f5f5;
+  background: var(--segment-bg);
 }
 .stat b { color: var(--ink); font-weight: 900; }
 .stat.done { background: var(--pass-soft); color: var(--pass-ink); }
@@ -438,9 +540,9 @@ html[lang="th"] body { line-height: 1.65; }
 
 .cell {
   position: relative;
-  border: 1.5px solid #dcdcdc;
+  border: 1.5px solid var(--cell-border);
   border-radius: var(--radius-cell);
-  background: #fff;
+  background: var(--cell-bg);
   cursor: pointer;
   transition: transform .12s ease, border-color .12s ease, box-shadow .12s ease;
   user-select: none;
@@ -460,8 +562,8 @@ html[lang="th"] body { line-height: 1.65; }
   border: 1.5px solid transparent;
   transition: --fill .9s linear, transform .12s ease, border-color .12s ease, box-shadow .12s ease;
   background-image:
-    linear-gradient(to right, var(--pass-bg) var(--fill, 0%), #fff var(--fill, 0%)),
-    linear-gradient(to right, var(--pass-bg) var(--fill, 0%), #dcdcdc var(--fill, 0%));
+    linear-gradient(to right, var(--pass-bg) var(--fill, 0%), var(--cell-bg) var(--fill, 0%)),
+    linear-gradient(to right, var(--pass-bg) var(--fill, 0%), var(--cell-border) var(--fill, 0%));
   background-origin: border-box;
   background-clip: padding-box, border-box;
 }
@@ -579,8 +681,8 @@ html[lang="th"] body { line-height: 1.65; }
   font-weight: 800;
   padding: 3px 7px;
   border-radius: 999px;
-  background: var(--ink);
-  color: #fff;
+  background: var(--inverse-bg);
+  color: var(--inverse-ink);
   opacity: 0;
   transform: translateY(3px);
   transition: opacity .15s ease, transform .15s ease;
@@ -633,15 +735,15 @@ html[lang="th"] body { line-height: 1.65; }
 .legend-item { display: inline-flex; align-items: center; gap: 7px; }
 .legend-box {
   width: 15px; height: 15px; border-radius: 5px;
-  border: 1.5px solid #dcdcdc; background: #fff;
+  border: 1.5px solid var(--cell-border); background: var(--cell-bg);
 }
 .legend-box.passed { background: var(--pass-bg); border-color: var(--pass-bg); }
 .legend-box.marked { background: var(--mark-bg); border-color: var(--mark-solid); }
 .legend-box.today {
   border-color: transparent;
   background-image:
-    linear-gradient(to right, var(--pass-bg) 50%, #fff 50%),
-    linear-gradient(to right, var(--pass-bg) 50%, #dcdcdc 50%);
+    linear-gradient(to right, var(--pass-bg) 50%, var(--cell-bg) 50%),
+    linear-gradient(to right, var(--pass-bg) 50%, var(--cell-border) 50%);
   background-origin: border-box;
   background-clip: padding-box, border-box;
 }
@@ -686,14 +788,14 @@ html[lang="th"] body { line-height: 1.65; }
   padding: 5px 12px 5px 9px;
   border: 0;
   border-radius: 999px;
-  background: var(--ink);
-  color: #fff;
+  background: var(--inverse-bg);
+  color: var(--inverse-ink);
   font-size: 11px;
   font-weight: 800;
   text-decoration: none;
   transition: transform .15s ease, background .15s ease;
 }
-.footer-github a:hover, .footer-x a:hover { color: #fff; background: #2a2a2a; transform: translateY(-1px); }
+.footer-github a:hover, .footer-x a:hover { color: var(--inverse-ink); background: var(--inverse-hover); transform: translateY(-1px); }
 .footer-github svg, .footer-x svg { width: 16px; height: 16px; flex: none; display: block; fill: currentColor; }
 html[lang="zh-CN"] .footer-x { display: none; }
 
@@ -712,7 +814,7 @@ html[lang="zh-CN"] .footer-x { display: none; }
   display: flex; align-items: stretch; gap: 6px; flex-wrap: wrap; justify-content: center;
   max-width: calc(100vw - 24px);
   padding: 8px;
-  background: #fff; border: 1.5px solid var(--line); border-radius: 18px;
+  background: var(--card); border: 1.5px solid var(--line); border-radius: 18px;
   box-shadow: 0 14px 40px rgba(0, 0, 0, .14);
   visibility: hidden; opacity: 0; pointer-events: none;
   transition: opacity .16s ease, transform .16s ease, visibility .16s;
@@ -734,7 +836,7 @@ body.has-play-bar .play-menu.open { bottom: 92px; }
   display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center;
   max-width: calc(100vw - 24px);
   padding: 10px 14px;
-  background: #fff; border: 1.5px solid var(--line); border-radius: 22px;
+  background: var(--card); border: 1.5px solid var(--line); border-radius: 22px;
   box-shadow: 0 14px 40px rgba(0, 0, 0, .14);
   visibility: hidden; opacity: 0; pointer-events: none;
   transition: opacity .18s ease, transform .18s ease, visibility .18s;
@@ -747,7 +849,7 @@ body.has-play-bar .play-menu.open { bottom: 92px; }
   display: inline-flex; align-items: center; justify-content: center;
 }
 .tool-chip {
-  border: 1.5px solid var(--line); background: #fff; border-radius: 999px;
+  border: 1.5px solid var(--line); background: var(--card); border-radius: 999px;
   padding: 5px 10px; font: inherit; font-size: 11px; font-weight: 800;
   color: var(--ink); cursor: pointer; white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -763,14 +865,14 @@ body.has-play-bar .play-menu.open { bottom: 92px; }
 .doodle-swatches { display: inline-flex; gap: 6px; }
 .doodle-swatch {
   width: 23px; height: 23px; border-radius: 7px; cursor: pointer;
-  border: 1.5px solid #dcdcdc; background: #fff;
+  border: 1.5px solid var(--cell-border); background: var(--cell-bg);
   font-size: 11px; font-weight: 900; color: var(--muted);
   display: inline-flex; align-items: center; justify-content: center;
 }
 .doodle-swatch.a { background: var(--pass-bg); border-color: var(--pass-solid); }
 .doodle-swatch.b { background: var(--mark-bg); border-color: var(--mark-solid); }
 .doodle-swatch.active { box-shadow: 0 0 0 2px var(--pass-ink); }
-body.doodle-mode .grid-day .cell { background: #fff; border-color: #dcdcdc; }
+body.doodle-mode .grid-day .cell { background: var(--cell-bg); border-color: var(--cell-border); }
 body.doodle-mode .grid-day .cell.doodle-a { background: var(--pass-bg); border-color: var(--pass-solid); }
 body.doodle-mode .grid-day .cell.doodle-b { background: var(--mark-bg); border-color: var(--mark-solid); }
 
@@ -779,8 +881,8 @@ body.doodle-mode .grid-day .cell.doodle-b { background: var(--mark-bg); border-c
   position: fixed;
   z-index: 99;
   pointer-events: none;
-  background: var(--ink);
-  color: #fff;
+  background: var(--inverse-bg);
+  color: var(--inverse-ink);
   font-size: 12px;
   font-weight: 700;
   padding: 7px 12px;
@@ -817,7 +919,8 @@ body.focus[data-view="day"] .grid-day {
   .top-actions { display: contents; }
   .top-divider { display: none; }
   .lang-picker { margin-left: auto; }
-  .top-tools { margin-left: auto; }
+  .mode-toggle { margin-left: auto; }
+  .top-tools { margin-left: 0; }
   .top-tool-label-wide { display: none; }
   .top-tool { padding: 0 9px; }
   .board { padding: 18px 16px; border-radius: 26px; }
@@ -847,6 +950,10 @@ body.focus[data-view="day"] .grid-day {
   .hero p { font-size: 13px; }
   #heroDesc { display: none; }
 }
+@media (max-width: 380px) {
+  .mode-toggle { width: 52px; padding: 0 6px; }
+  .mode-toggle[aria-pressed="true"] .mode-thumb { transform: translateX(18px); }
+}
 </style>
 </head>
 <body data-theme="mint">
@@ -874,6 +981,11 @@ body.focus[data-view="day"] .grid-day {
         <button class="swatch mint" data-theme-set="mint" aria-label="薄荷绿主题" aria-pressed="true"></button>
         <button class="swatch peach" data-theme-set="peach" aria-label="蜜桃橙主题" aria-pressed="false"></button>
       </div>
+      <button type="button" class="mode-toggle" id="modeToggle" aria-label="切换到深色模式" aria-pressed="false" title="切换到深色模式">
+        <span class="mode-thumb" aria-hidden="true"></span>
+        <span class="mode-icon mode-sun" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg></span>
+        <span class="mode-icon mode-moon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 15.6A8.8 8.8 0 0 1 8.4 3.4 8.8 8.8 0 1 0 20.6 15.6Z"/></svg></span>
+      </button>
       <span class="top-divider" aria-hidden="true"></span>
       <div class="top-tools">
         <button type="button" class="top-tool" id="focusBtn" title="一屏 / 专注 (Cmd/Ctrl + E)" aria-label="一屏 / 专注" aria-pressed="false">
@@ -1011,6 +1123,7 @@ body.focus[data-view="day"] .grid-day {
    ============================================================ */
 const STORE_KEY = 'sakishum-time-blocks-marks-v1';
 const THEME_KEY = 'sakishum-time-blocks-theme-v1';
+const MODE_KEY = 'sakishum-time-blocks-mode-v1';
 const LANG_KEY = 'sakishum-time-blocks-lang-v1';
 const DOODLE_KEY = 'sakishum-time-blocks-doodle-v1';
 const VIEW_KEY = 'sakishum-time-blocks-view-v1';
@@ -1415,6 +1528,21 @@ const LOCAL_DATA_I18N = {
 };
 for (const code of LANG_ORDER) LANGS[code].localDataNote = LOCAL_DATA_I18N[code] || LOCAL_DATA_I18N.en;
 
+const MODE_I18N = {
+  'zh-CN': { modeLabel: '深色模式', modeToDark: '切换到深色模式', modeToLight: '切换到浅色模式' },
+  'zh-TW': { modeLabel: '深色模式', modeToDark: '切換到深色模式', modeToLight: '切換到淺色模式' },
+  'en': { modeLabel: 'Dark mode', modeToDark: 'Switch to dark mode', modeToLight: 'Switch to light mode' },
+  'ja': { modeLabel: 'ダークモード', modeToDark: 'ダークモードに切り替える', modeToLight: 'ライトモードに切り替える' },
+  'ko': { modeLabel: '다크 모드', modeToDark: '다크 모드로 전환', modeToLight: '라이트 모드로 전환' },
+  'vi': { modeLabel: 'Chế độ tối', modeToDark: 'Chuyển sang chế độ tối', modeToLight: 'Chuyển sang chế độ sáng' },
+  'th': { modeLabel: 'โหมดมืด', modeToDark: 'สลับเป็นโหมดมืด', modeToLight: 'สลับเป็นโหมดสว่าง' },
+  'ru': { modeLabel: 'Тёмная тема', modeToDark: 'Переключить на тёмную тему', modeToLight: 'Переключить на светлую тему' },
+  'de': { modeLabel: 'Dunkler Modus', modeToDark: 'Zum dunklen Modus wechseln', modeToLight: 'Zum hellen Modus wechseln' },
+  'es': { modeLabel: 'Modo oscuro', modeToDark: 'Cambiar al modo oscuro', modeToLight: 'Cambiar al modo claro' },
+  'pt-BR': { modeLabel: 'Modo escuro', modeToDark: 'Mudar para o modo escuro', modeToLight: 'Mudar para o modo claro' }
+};
+for (const code of LANG_ORDER) Object.assign(LANGS[code], MODE_I18N[code] || MODE_I18N.en);
+
 function detectLang() {
   try {
     const saved = localStorage.getItem(LANG_KEY);
@@ -1507,7 +1635,7 @@ function isInPeriod(anchor, dayStr, view) {
 function parseUrlState() {
   try {
     const q = new URLSearchParams(location.search);
-    const view = q.get('view'), date = q.get('date'), lang = q.get('lang'), theme = q.get('theme'), fit = q.get('fit');
+    const view = q.get('view'), date = q.get('date'), lang = q.get('lang'), theme = q.get('theme'), fit = q.get('fit'), mode = q.get('mode');
     let d = null;
     if (date && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
       const [y, m, day] = date.split('-').map(Number);
@@ -1519,6 +1647,7 @@ function parseUrlState() {
       date: d,
       lang: LANGS[lang] ? lang : null,
       theme: ['mint', 'peach'].includes(theme) ? theme : null,
+      mode: ['light', 'dark'].includes(mode) ? mode : null,
       focus: fit === '1' ? true : fit === '0' ? false : null
     };
   } catch { return {}; }
@@ -1552,6 +1681,14 @@ const state = {
   lang: urlState.lang || detectLang(),
   sharedLang: !!urlState.lang,
   sharedTheme: !!urlState.theme,
+  mode: urlState.mode || (() => {
+    try {
+      const saved = localStorage.getItem(MODE_KEY);
+      if (saved === 'dark' || saved === 'light') return saved;
+    } catch {}
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  })(),
+  sharedMode: !!urlState.mode,
   focus: typeof urlState.focus === 'boolean' ? urlState.focus : savedFocus === null ? initialView === 'day' : savedFocus,
   focusIsAuto: typeof urlState.focus !== 'boolean' && savedFocus === null,
   now: new Date(),
@@ -1576,6 +1713,24 @@ function applyTheme(theme) {
   });
   try { localStorage.setItem(THEME_KEY, theme); } catch {}
   if (state.sharedTheme) syncUrl();
+}
+
+function applyMode(mode, persist = true) {
+  state.mode = mode === 'dark' ? 'dark' : 'light';
+  const isDark = state.mode === 'dark';
+  document.documentElement.dataset.mode = state.mode;
+  const button = $('#modeToggle');
+  if (button) {
+    button.setAttribute('aria-pressed', String(isDark));
+    button.setAttribute('aria-label', t('modeLabel'));
+    button.title = t(isDark ? 'modeToLight' : 'modeToDark');
+  }
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', isDark ? '#0d1511' : '#f1f1f1');
+  if (persist) {
+    try { localStorage.setItem(MODE_KEY, state.mode); } catch {}
+  }
+  if (persist && state.sharedMode) syncUrl();
 }
 
 function setFocus(on, persist = true) {
@@ -1660,6 +1815,8 @@ function applyI18n() {
   $('#focusBtn').title = t('focus') + ' (Cmd/Ctrl + E)';
   $('#focusBtn').setAttribute('aria-label', t('focus'));
   $('#focusBtnLabel').textContent = t('focus').split(' / ')[0];
+  $('#modeToggle').setAttribute('aria-label', t('modeLabel'));
+  $('#modeToggle').title = t(state.mode === 'dark' ? 'modeToLight' : 'modeToDark');
   $('#aboutLabel').textContent = t('about');
   $('#aboutLink').setAttribute('aria-label', t('about'));
   $('#aboutLink').title = t('about');
@@ -2031,6 +2188,7 @@ function syncUrl() {
     if (iso(state.anchor) !== iso(startOfDay(new Date()))) q.set('date', iso(state.anchor));
     if (state.sharedLang) q.set('lang', state.lang);
     if (state.sharedTheme) q.set('theme', state.theme);
+    if (state.sharedMode) q.set('mode', state.mode);
     if (state.focus && !state.focusIsAuto) q.set('fit', '1');
     const qs = q.toString();
     history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
@@ -2042,6 +2200,7 @@ function buildShareUrl() {
   q.set('date', iso(state.anchor));
   q.set('lang', state.lang);
   q.set('theme', state.theme);
+  q.set('mode', state.mode);
   if (state.focus) q.set('fit', '1');
   const base = (location.origin && location.origin !== 'null')
     ? location.origin + location.pathname
@@ -2210,6 +2369,10 @@ function exportPoster() {
   const passBg = cn('--pass-bg'), passInk = cn('--pass-ink');
   const markBg = cn('--mark-bg'), markSolid = cn('--mark-solid'), markInk = cn('--mark-ink');
   const ink = cn('--ink'), muted = cn('--muted'), paper = cn('--paper');
+  const card = cn('--card') || '#fff';
+  const cellBg = cn('--cell-bg') || '#fff';
+  const cellBorder = cn('--cell-border') || '#dcdcdc';
+  const posterDot = cn('--poster-dot') || 'rgba(0,0,0,.055)';
   const plain = s => s.replace(/<[^>]*>/g, '');
   // 与页面保持同一字体栈，避免韩/泰/西里尔/越南语在导出图上回退到缺字字体
   const font = (weight, size) => `${weight} ${size}px -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", "Thonburi", "Noto Sans Thai", "Segoe UI", system-ui, sans-serif`;
@@ -2227,14 +2390,14 @@ function exportPoster() {
   // 纸感背景 + 点阵
   ctx.fillStyle = paper || '#f1f1f1';
   ctx.fillRect(0, 0, 1600, 1120);
-  ctx.fillStyle = 'rgba(0,0,0,.055)';
+  ctx.fillStyle = posterDot;
   for (let x = 12; x < 1600; x += 20) {
     for (let yy = 12; yy < 1120; yy += 20) ctx.fillRect(x, yy, 1.5, 1.5);
   }
   // 主卡片
   ctx.save();
-  ctx.shadowColor = 'rgba(0,0,0,.10)'; ctx.shadowBlur = 44; ctx.shadowOffsetY = 16;
-  ctx.fillStyle = '#fff';
+  ctx.shadowColor = state.mode === 'dark' ? 'rgba(0,0,0,.38)' : 'rgba(0,0,0,.10)'; ctx.shadowBlur = 44; ctx.shadowOffsetY = 16;
+  ctx.fillStyle = card;
   roundRect(ctx, 70, 70, 1460, 980, 36); ctx.fill();
   ctx.restore();
 
@@ -2264,13 +2427,13 @@ function exportPoster() {
       const xx = x0 + (d - 1) * (cell + gap);
       roundRect(ctx, xx, rowY, cell, cell, 8);
       if (d > max) {
-        ctx.strokeStyle = 'rgba(0,0,0,.05)'; ctx.lineWidth = 1; ctx.stroke();
+        ctx.strokeStyle = cellBorder; ctx.lineWidth = 1; ctx.stroke();
         continue;
       }
       const dk = `${y}-${pad(m + 1)}-${pad(d)}`;
       const marked = state.markedDays.has(dk);
-      ctx.fillStyle = marked ? markBg : '#fff'; ctx.fill();
-      ctx.strokeStyle = marked ? markSolid : '#dcdcdc'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = marked ? markBg : cellBg; ctx.fill();
+      ctx.strokeStyle = marked ? markSolid : cellBorder; ctx.lineWidth = 1.5; ctx.stroke();
       const ratio = dk < todayKey ? 1 : (dk === todayKey && y === now.getFullYear() ? dayFraction : 0);
       if (ratio > 0) {
         ctx.save();
@@ -2408,6 +2571,7 @@ $('#nextBtn').addEventListener('click', () => shift(1));
 $('#todayBtn').addEventListener('click', () => { exitReplay(); exitDoodle(); state.anchor = startOfDay(new Date()); render(); });
 $('#brandHome').addEventListener('click', e => { e.preventDefault(); exitReplay(); exitDoodle(); state.anchor = startOfDay(new Date()); state.view = 'day'; render(); });
 document.querySelectorAll('[data-theme-set]').forEach(b => b.addEventListener('click', () => applyTheme(b.dataset.themeSet)));
+$('#modeToggle').addEventListener('click', () => applyMode(state.mode === 'dark' ? 'light' : 'dark'));
 setupLanguagePicker();
 $('#clearBtn').addEventListener('click', () => {
   state.marks.clear();
@@ -2609,6 +2773,7 @@ document.addEventListener('keydown', e => {
 });
 
 applyTheme(state.theme);
+applyMode(state.mode);
 applyI18n();
 setFocus(state.focus, false);
 render();
