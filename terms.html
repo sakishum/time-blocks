@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>使用条款 · 方块时间</title>
+<meta name="description" content="方块时间（Time Blocks）使用条款。">
+<meta name="robots" content="noindex, follow">
+<link rel="canonical" href="https://sakishum.com/tools/time-blocks/terms.html">
+<link rel="icon" href="./favicon.ico" type="image/x-icon">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+<meta name="theme-color" content="#f1f1f1">
+<style>
+:root {
+  --paper: #f1f1f1;
+  --paper-dot: rgba(0, 0, 0, .17);
+  --ink: #0b0b0b;
+  --muted: #707070;
+  --line: #ebebeb;
+  --mint-bg: #b2f0c6;
+  --mint-soft: #d9f8e1;
+  --mint-ink: #0f4d24;
+  --mint-solid: #1fd151;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  color: var(--ink);
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(circle at 1px 1px, var(--paper-dot) 1px, transparent 0),
+    repeating-linear-gradient(to bottom, rgba(0, 0, 0, .022) 0 1px, transparent 1px 26px),
+    linear-gradient(180deg, #f8f8f8 0%, #efefef 100%);
+  background-size: 15px 15px, 100% 26px, 100% 100%;
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+    "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "PingFang SC", "Noto Sans CJK SC",
+    "Microsoft YaHei", "Thonburi", "Noto Sans Thai", "Segoe UI", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.75;
+}
+::selection { background: var(--mint-bg); }
+a { color: var(--ink); text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
+:focus-visible { outline: 3px solid var(--mint-solid); outline-offset: 3px; border-radius: 4px; }
+.page { width: min(820px, 100% - 32px); margin: 0 auto; padding: 26px 0 56px; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+.brand { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; font-size: 20px; font-style: italic; font-weight: 900; letter-spacing: -.05em; line-height: 1; }
+.brand svg { width: 42px; height: 24px; flex: none; }
+.back { font-size: 13px; font-weight: 800; text-decoration: none; }
+.back:hover { text-decoration: underline; }
+.card {
+  background: #fff;
+  border-radius: 32px;
+  padding: clamp(26px, 5vw, 54px);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, .075), 0 2px 10px rgba(0, 0, 0, .035);
+}
+.eyebrow { margin: 0 0 8px; color: var(--muted); font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+h1 { margin: 0; font-size: clamp(32px, 5vw, 46px); letter-spacing: -.045em; line-height: 1.15; }
+.updated { margin: 10px 0 0; color: var(--muted); font-size: 13px; font-weight: 600; }
+.lede { margin: 26px 0 0; font-size: 16px; font-weight: 600; }
+.jump { display: flex; gap: 8px; margin-top: 22px; }
+.jump a { display: inline-flex; align-items: center; border: 1.5px solid #d9d9d9; border-radius: 999px; padding: 6px 14px; font-size: 12px; font-weight: 800; text-decoration: none; }
+.jump a:hover { border-color: var(--ink); }
+section { scroll-margin-top: 24px; }
+h2 { margin: 42px 0 0; padding-top: 26px; border-top: 1.5px solid var(--line); font-size: 21px; letter-spacing: -.025em; line-height: 1.3; }
+h3 { margin: 22px 0 0; font-size: 15px; letter-spacing: -.01em; line-height: 1.45; }
+p { margin: 7px 0 0; font-size: 14px; }
+code { font: inherit; font-weight: 800; background: #f5f5f5; border-radius: 4px; padding: 0 4px; overflow-wrap: anywhere; }
+.fine { margin-top: 28px; color: var(--muted); font-size: 12px; }
+.footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; margin-top: 22px; color: var(--muted); font-size: 12px; }
+.footer a { font-weight: 700; }
+.footer .github-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px 5px 9px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 11px; font-weight: 800; text-decoration: none; }
+.footer .github-pill:hover { background: #2a2a2a; color: #fff; }
+.github-pill svg { width: 16px; height: 16px; display: block; fill: currentColor; }
+@media (max-width: 560px) {
+  .page { width: min(100% - 24px, 820px); padding-top: 18px; }
+  .top { margin-bottom: 14px; }
+  .card { border-radius: 26px; }
+  p { font-size: 13.5px; }
+  .lede { font-size: 15px; }
+}
+</style>
+</head>
+<body>
+<main class="page">
+  <div class="top">
+    <a class="brand" href="./" aria-label="返回方块时间">
+      <svg viewBox="0 0 56 28" fill="none" aria-hidden="true">
+        <rect x="3" y="3" width="14" height="10" rx="2.5" fill="#0b0b0b"/>
+        <rect x="21" y="3" width="14" height="10" rx="2.5" fill="#0b0b0b" opacity=".55"/>
+        <rect x="39" y="3" width="14" height="10" rx="2.5" fill="#0b0b0b" opacity=".25"/>
+        <rect x="3" y="15" width="14" height="10" rx="2.5" fill="#0b0b0b" opacity=".25"/>
+        <rect x="21" y="15" width="14" height="10" rx="2.5" fill="#0b0b0b" opacity=".55"/>
+        <rect x="39" y="15" width="14" height="10" rx="2.5" fill="#0b0b0b"/>
+      </svg>
+      <span>time blocks</span>
+    </a>
+    <a class="back" href="./">← 返回方块时间</a>
+  </div>
+
+  <article class="card">
+    <p class="eyebrow">Time Blocks</p>
+    <h1>使用条款</h1>
+    <p class="updated">最后更新：2026年12月25日</p>
+    <p class="lede">方块时间（Time Blocks）是一个把时间画成方块的本地小工具。使用本页面即表示你已阅读并同意以下条款。</p>
+    <nav class="jump" aria-label="页面语言">
+      <a href="#zh" lang="zh-CN">中文</a>
+      <a href="#en" lang="en">English</a>
+    </nav>
+
+    <section id="zh" lang="zh-CN" aria-label="中文条款">
+      <h2>中文</h2>
+
+      <h3>1. 使用许可</h3>
+      <p>你可以在个人设备上使用方块时间，也可以分享指向本页的链接。你可以保存一份页面供个人离线使用，但请保留页面中的版权和许可说明。</p>
+
+      <h3>2. 不得冒用和转售</h3>
+      <p>除另有说明外，本页的原创代码、文案和视觉设计归 Saki Shum 所有。未经书面许可，不得将本页整体或实质性内容复制、转载、再发布、转售，或作为自己的作品展示。</p>
+
+      <h3>3. 本地数据</h3>
+      <p>标记、涂鸦、视图、语言、主题和一屏偏好只保存在当前浏览器，不会上传到服务器。清除浏览器存储或更换设备后，数据可能丢失，请自行决定是否保留。</p>
+
+      <h3>4. 按现状提供</h3>
+      <p>本工具按“现状”提供，不保证展示结果或时间计算始终完全无误。它只是一个辅助工具，重要安排请自行核对。</p>
+
+      <h3>5. 条款更新</h3>
+      <p>本页可能会调整或更新；如有更新，会以本页最后的更新日期为准。</p>
+
+      <p class="fine">如有授权或使用方面的问题，可通过 <a href="https://sakishum.com/">Saki's 研究记录</a> 上的联系方式联系维护者。</p>
+    </section>
+
+    <section id="en" lang="en" aria-label="English terms">
+      <h2>English</h2>
+
+      <h3>1. Permission to use</h3>
+      <p>You may use Time Blocks on your personal devices and share the link to this page. You may save a copy for personal offline use, provided the copyright and license notices remain in place.</p>
+
+      <h3>2. No republishing or resale</h3>
+      <p>Except where otherwise noted, the original code, copy, and visual design on this page are © 2026 Saki Shum. You may not reproduce, republish, resell, or present a substantial portion of this page as your own work without written permission.</p>
+
+      <h3>3. Local data</h3>
+      <p>Marks, doodles, view, language, theme, and one-screen preferences are stored only in your current browser and are not uploaded to a server. Clearing browser storage or changing devices may lose that data.</p>
+
+      <h3>4. Provided as is</h3>
+      <p>This tool is provided as is, without a warranty that the display or time calculations are always error-free. Use it as an aid and verify important schedules independently.</p>
+
+      <h3>5. Changes</h3>
+      <p>This page may change from time to time. The date above shows the latest update.</p>
+
+      <p class="fine">For licensing or usage questions, contact the maintainer through the contact details on <a href="https://sakishum.com/">Saki's 研究记录</a>.</p>
+    </section>
+  </article>
+
+  <footer class="footer">
+    <span>© 2026 Saki Shum · 保留所有权利 / All rights reserved</span>
+    <a class="github-pill" href="https://github.com/sakishum/time-blocks" target="_blank" rel="noopener noreferrer" aria-label="在 GitHub 查看 Time Blocks 的源代码"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.007.372-2.535-.486-2.688-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path></svg><span>github.com/sakishum/time-blocks</span></a>
+    <a href="./">返回方块时间</a>
+  </footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,2504 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>方块时间 · Time Blocks</title>
+<meta name="description" content="把时间画成方块：一天 144 格、一周 168 格、一月与一年，一格一天。">
+<link rel="canonical" href="https://sakishum.com/tools/time-blocks/">
+<link rel="icon" href="./favicon.ico" type="image/x-icon">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+<meta name="theme-color" content="#f1f1f1">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Saki's 研究记录">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="方块时间 · Time Blocks">
+<meta property="og:description" content="把时间画成方块：一天 144 格、一周 168 格、一月与一年，一格一天。">
+<meta property="og:url" content="https://sakishum.com/tools/time-blocks/">
+<meta property="og:image" content="https://sakishum.com/images/time-blocks/time-blocks-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="方块时间：把时间画成方块">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="方块时间 · Time Blocks">
+<meta name="twitter:description" content="把时间画成方块：一天 144 格、一周 168 格、一月与一年，一格一天。">
+<meta name="twitter:image" content="https://sakishum.com/images/time-blocks/time-blocks-og.png">
+<style>
+/* ============================================================
+   ============================================================ */
+:root {
+  --paper: #f1f1f1;
+  --paper-dot: rgba(0, 0, 0, .17);
+  --card: #ffffff;
+  --ink: #0b0b0b;
+  --ink-soft: #2a2a2a;
+  --muted: #707070;
+  --line: #ebebeb;
+  --line-strong: #d9d9d9;
+
+  --mint-bg: #b2f0c6;
+  --mint-soft: #d9f8e1;
+  --mint-ink: #0f4d24;
+  --mint-solid: #1fd151;
+
+  --peach-bg: #fde7d0;
+  --peach-soft: #fff1e2;
+  --peach-ink: #984511;
+  --peach-solid: #f0a33a;
+
+  --radius-card: 34px;
+  --radius-cell: 8px;
+  --shadow-card: 0 20px 50px rgba(0, 0, 0, .075), 0 2px 10px rgba(0, 0, 0, .035);
+  --shadow-pill: 0 4px 14px rgba(0, 0, 0, .05);
+}
+
+body[data-theme="mint"] {
+  --pass-bg: var(--mint-bg);
+  --pass-soft: var(--mint-soft);
+  --pass-ink: var(--mint-ink);
+  --pass-solid: var(--mint-solid);
+  --mark-bg: var(--peach-bg);
+  --mark-soft: var(--peach-soft);
+  --mark-ink: var(--peach-ink);
+  --mark-solid: var(--peach-solid);
+}
+body[data-theme="peach"] {
+  --pass-bg: var(--peach-bg);
+  --pass-soft: var(--peach-soft);
+  --pass-ink: var(--peach-ink);
+  --pass-solid: var(--peach-solid);
+  --mark-bg: var(--mint-bg);
+  --mark-soft: var(--mint-soft);
+  --mark-ink: var(--mint-ink);
+  --mark-solid: var(--mint-solid);
+}
+
+* { box-sizing: border-box; }
+::selection { background: var(--pass-bg); }
+
+html, body { margin: 0; min-height: 100%; }
+body {
+  color: var(--ink);
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(circle at 1px 1px, var(--paper-dot) 1px, transparent 0),
+    repeating-linear-gradient(to bottom, rgba(0, 0, 0, .022) 0 1px, transparent 1px 26px),
+    linear-gradient(180deg, #f8f8f8 0%, #efefef 100%);
+  background-size: 15px 15px, 100% 26px, 100% 100%;
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+    "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "PingFang SC", "Noto Sans CJK SC",
+    "Microsoft YaHei", "Thonburi", "Noto Sans Thai", "Segoe UI", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.5;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: .22;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");
+}
+
+.page {
+  position: relative;
+  z-index: 1;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 28px 24px 44px;
+}
+
+/* ============================================================
+   Top bar
+   ============================================================ */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 34px;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.brand-mark { width: 42px; height: 24px; display: block; }
+.brand-name {
+  font-size: 22px;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: -.05em;
+}
+.brand-tag {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  margin-left: 2px;
+}
+.top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.lang-picker { position: relative; }
+.lang-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 30px 0 12px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .92);
+  color: var(--ink);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .03);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.lang-button:hover { border-color: var(--ink); }
+.lang-button svg { width: 15px; height: 15px; flex: none; color: var(--ink); }
+.lang-button::after {
+  content: "▾";
+  position: absolute;
+  right: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  font-size: 11px;
+  pointer-events: none;
+  transition: transform .15s ease;
+}
+.lang-button[aria-expanded="true"]::after { transform: translateY(-50%) rotate(180deg); }
+.lang-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 120;
+  width: max-content;
+  min-width: 168px;
+  max-width: min(260px, calc(100vw - 24px));
+  max-height: min(480px, calc(100dvh - 78px));
+  overflow-y: auto;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 18px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, .16);
+  font-size: 13px;
+  font-weight: 800;
+}
+.lang-menu[hidden] { display: none; }
+.lang-option {
+  display: grid;
+  grid-template-columns: 14px 1fr;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.lang-option:hover, .lang-option:focus { background: var(--pass-soft); }
+.lang-option:focus { outline: 2px solid var(--pass-solid); outline-offset: -2px; }
+.lang-option[aria-selected="true"] { background: var(--pass-bg); color: var(--pass-ink); }
+.lang-check { visibility: hidden; font-size: 12px; }
+.lang-option[aria-selected="true"] .lang-check { visibility: visible; }
+.icon-btn {
+  border: 1.5px solid var(--line-strong);
+  background: rgba(255, 255, 255, .92);
+  color: var(--ink);
+  height: 38px;
+  min-width: 38px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .03);
+}
+.icon-btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-pill); }
+.icon-btn:active { transform: translateY(0); }
+.icon-btn svg { width: 16px; height: 16px; display: block; }
+.icon-btn.is-active { background: var(--ink); color: #fff; border-color: var(--ink); }
+.swatches { display: inline-flex; gap: 6px; padding: 4px; border-radius: 999px; background: rgba(255,255,255,.9); border: 1.5px solid var(--line-strong); }
+.swatch {
+  width: 24px; height: 24px; border-radius: 50%;
+  border: 2px solid transparent; cursor: pointer; padding: 0;
+  transition: transform .15s ease;
+}
+.swatch:hover { transform: scale(1.12); }
+.swatch.mint { background: var(--mint-bg); border-color: var(--mint-solid); }
+.swatch.peach { background: var(--peach-bg); border-color: var(--peach-solid); }
+.swatch.mint[aria-pressed="true"] { border-color: var(--mint-ink); }
+.swatch.peach[aria-pressed="true"] { border-color: var(--peach-ink); }
+
+/* ============================================================
+   Hero
+   ============================================================ */
+.hero { text-align: center; margin: 0 auto 22px; padding: 0 8px; }
+.hero h1 {
+  font-size: clamp(32px, 4.2vw, 50px);
+  font-weight: 900;
+  line-height: 1.18;
+  letter-spacing: -.045em;
+  margin: 0 0 8px;
+  text-wrap: balance;
+}
+.hero p {
+  margin: 0 auto;
+  max-width: 760px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: .01em;
+  text-wrap: balance;
+}
+/* 泰文含上下组合元音与声调符号，负字距会令字形叠压，需放宽行距与字距 */
+html[lang="th"] .hero h1 { letter-spacing: 0; line-height: 1.45; }
+html[lang="th"] .hero p { letter-spacing: 0; line-height: 1.8; }
+html[lang="th"] .period-title { letter-spacing: 0; }
+html[lang="th"] body { line-height: 1.65; }
+.hero-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 15px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: .01em;
+  white-space: nowrap;
+}
+.pill-pass { background: var(--pass-bg); color: var(--pass-ink); }
+.pill-mark { background: var(--mark-bg); color: var(--mark-ink); }
+.pill .arrow { font-weight: 900; opacity: .85; }
+.pill svg { width: 16px; height: 16px; flex: none; }
+
+/* ============================================================
+   Main board card
+   ============================================================ */
+.board {
+  background: var(--card);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: 26px 30px 24px;
+}
+.tabs-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 18px;
+  border-bottom: 1.5px solid var(--line);
+}
+.tabs {
+  display: inline-flex;
+  gap: 6px;
+  background: #f5f5f5;
+  padding: 5px;
+  border-radius: 999px;
+}
+.tab {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 800;
+  font-size: 15px;
+  padding: 9px 22px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  transition: background .18s ease, color .18s ease, transform .18s ease;
+}
+.tab small { font-size: 10px; font-weight: 800; letter-spacing: .08em; opacity: .55; }
+.tab:hover { color: var(--ink); }
+.tab[aria-selected="true"] {
+  background: var(--pass-bg);
+  color: var(--pass-ink);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .05);
+}
+.tab[aria-selected="true"] small { opacity: .8; }
+.nav { display: inline-flex; align-items: center; gap: 8px; }
+.nav .icon-btn { height: 36px; min-width: 36px; font-size: 13px; }
+.nav-btn svg { width: 15px; height: 15px; }
+
+.board-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 22px 2px 18px;
+}
+.period-title {
+  font-size: clamp(22px, 3vw, 30px);
+  font-weight: 900;
+  letter-spacing: -.035em;
+  margin: 0;
+  line-height: 1.25;
+}
+.period-sub {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.stat-line { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.stat {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--muted);
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: #f5f5f5;
+}
+.stat b { color: var(--ink); font-weight: 900; }
+.stat.done { background: var(--pass-soft); color: var(--pass-ink); }
+.stat.done b { color: var(--pass-ink); }
+.stat.marked { background: var(--mark-bg); color: var(--mark-ink); }
+.stat.marked b { color: var(--mark-ink); }
+
+/* ============================================================
+   Grids — 通用方块
+   ============================================================ */
+.view-wrap { width: 100%; }
+.view-scroll { overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+
+@property --fill {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
+}
+
+.cell {
+  position: relative;
+  border: 1.5px solid #dcdcdc;
+  border-radius: var(--radius-cell);
+  background: #fff;
+  cursor: pointer;
+  transition: transform .12s ease, border-color .12s ease, box-shadow .12s ease;
+  user-select: none;
+}
+.cell:hover {
+  border-color: var(--ink);
+  transform: translateY(-1px);
+  z-index: 2;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, .10);
+}
+.cell.is-passed {
+  background: var(--pass-bg);
+  border-color: var(--pass-bg);
+}
+/* 进行中：已染色部分的边缘同主色，未进行部分保持浅灰细边 */
+.cell.is-current {
+  border: 1.5px solid transparent;
+  transition: --fill .9s linear, transform .12s ease, border-color .12s ease, box-shadow .12s ease;
+  background-image:
+    linear-gradient(to right, var(--pass-bg) var(--fill, 0%), #fff var(--fill, 0%)),
+    linear-gradient(to right, var(--pass-bg) var(--fill, 0%), #dcdcdc var(--fill, 0%));
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+}
+.cell.is-marked {
+  background-color: var(--mark-bg);
+  border-color: var(--mark-solid);
+}
+/* 进行中且被标记：左侧仍显示进度且边缘同主色，右侧显示标记色与标记边框 */
+.cell.is-current.is-marked {
+  background-image:
+    linear-gradient(to right, var(--pass-bg) var(--fill, 0%), var(--mark-bg) var(--fill, 0%)),
+    linear-gradient(to right, var(--pass-bg) var(--fill, 0%), var(--mark-solid) var(--fill, 0%));
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+}
+
+/* 日视图：12 × 12 = 144 格，每格 10 分钟 */
+.grid-day {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 8px;
+  max-width: 780px;
+  margin: 4px auto 8px;
+}
+.grid-day .cell { aspect-ratio: 1 / 1; border-radius: 10px; }
+
+/* 周视图：7 天 × 24 小时 = 168 格，每格 1 小时 */
+.grid-week {
+  display: grid;
+  /* 首列需容纳越南语「Thứ 6 + 25 thg 12」、泰语「พฤหัส + 25 ธ.ค.」及今日圆点 */
+  grid-template-columns: 132px repeat(24, minmax(30px, 1fr));
+  gap: 6px;
+  min-width: 920px;
+}
+.week-corner, .week-hour, .week-daylabel {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+}
+.week-corner { justify-content: flex-start; }
+.week-hour { justify-content: center; font-variant-numeric: tabular-nums; }
+.week-hour.major { color: var(--ink); }
+.week-daylabel {
+  gap: 5px;
+  justify-content: flex-start;
+  white-space: nowrap;
+  overflow: hidden;
+  font-size: 10.5px;
+  padding-right: 4px;
+}
+.week-daylabel .dow { color: var(--ink); font-size: 12px; font-weight: 900; }
+.week-daylabel .dom { font-variant-numeric: tabular-nums; }
+.week-daylabel.is-today .dow,
+.week-daylabel.is-today .dom { color: var(--pass-ink); }
+.week-daylabel .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--pass-bg); border: 1.5px solid var(--pass-ink); flex: none; }
+.grid-week .cell { height: 42px; border-radius: 7px; }
+
+/* 月视图：一格一天 */
+.weekday-head {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 9px;
+  max-width: 820px;
+  margin: 0 auto 9px;
+}
+.weekday-head span {
+  text-align: center;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--muted);
+}
+.weekday-head span.we { color: var(--mark-ink); }
+.grid-month {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 9px;
+  max-width: 820px;
+  margin: 0 auto;
+}
+.grid-month .cell {
+  aspect-ratio: 1 / .84;
+  min-height: 72px;
+  border-radius: 15px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.grid-month .cell.outside { visibility: hidden; pointer-events: none; }
+.grid-month .day-num {
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: -.03em;
+  line-height: 1;
+}
+.grid-month .cell.is-passed .day-num,
+.grid-month .cell.is-current .day-num { color: var(--pass-ink); }
+.grid-month .cell.is-marked .day-num { color: var(--mark-ink); }
+.day-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--muted);
+}
+.day-jump {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  opacity: 0;
+  transform: translateY(3px);
+  transition: opacity .15s ease, transform .15s ease;
+}
+.grid-month .cell:hover .day-jump { opacity: 1; transform: translateY(0); }
+
+/* 年视图：12 行 × 31 列，一格一天 */
+.grid-year {
+  display: grid;
+  /* 首列容纳越南语「Tháng 12」等较长月份缩写 */
+  grid-template-columns: 72px repeat(31, minmax(21px, 1fr));
+  gap: 5px;
+  min-width: 796px;
+}
+.year-corner, .year-col, .year-month {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+}
+.year-month {
+  font: inherit; font-size: 12px; font-weight: 800;
+  justify-content: flex-start; color: var(--ink);
+  border: 0; background: none; padding: 0; cursor: pointer;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  transition: color .12s ease;
+}
+.year-month:hover { color: var(--pass-ink); text-decoration: underline; text-underline-offset: 3px; }
+.grid-year .cell { height: 26px; border-radius: 6px; }
+.grid-year .cell.void { background: transparent; border-color: transparent; pointer-events: none; }
+
+/* 底部栏 */
+.board-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1.5px solid var(--line);
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.legend { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.legend-item { display: inline-flex; align-items: center; gap: 7px; }
+.legend-box {
+  width: 15px; height: 15px; border-radius: 5px;
+  border: 1.5px solid #dcdcdc; background: #fff;
+}
+.legend-box.passed { background: var(--pass-bg); border-color: var(--pass-bg); }
+.legend-box.marked { background: var(--mark-bg); border-color: var(--mark-solid); }
+.legend-box.today {
+  border-color: transparent;
+  background-image:
+    linear-gradient(to right, var(--pass-bg) 50%, #fff 50%),
+    linear-gradient(to right, var(--pass-bg) 50%, #dcdcdc 50%);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+}
+.foot-actions { display: flex; align-items: center; gap: 14px; }
+.link-btn {
+  border: 0; background: none; padding: 0;
+  color: var(--ink); font: inherit; font-weight: 800;
+  text-decoration: underline; text-underline-offset: 3px;
+  cursor: pointer;
+}
+.link-btn:hover { color: var(--muted); }
+
+.footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 14px 32px;
+  margin-top: 18px;
+  padding: 20px 26px 21px;
+  border-radius: 24px;
+  background: var(--card);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .055), 0 1px 4px rgba(0, 0, 0, .03);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+}
+.footer a { color: var(--ink); text-decoration: none; font-weight: 800; border-bottom: 1.5px solid var(--ink); }
+.mascot { width: 26px; height: 26px; display: block; }
+.footer-main { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
+.footer-brandline { display: inline-flex; align-items: center; gap: 7px; }
+.footer-title { color: var(--ink); font-size: 13px; font-weight: 900; letter-spacing: -.03em; }
+#localDataNote { max-width: 64ch; line-height: 1.65; }
+.footer-side { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; min-width: 0; text-align: right; }
+.footer-copyright { font-size: 11px; font-weight: 500; line-height: 1.55; }
+.footer-copyright { overflow-wrap: anywhere; }
+.footer-github a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px 5px 9px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  text-decoration: none;
+  transition: transform .15s ease, background .15s ease;
+}
+.footer-github a:hover { color: #fff; background: #2a2a2a; transform: translateY(-1px); }
+.footer-github svg { width: 16px; height: 16px; flex: none; display: block; fill: currentColor; }
+
+/* 彩蛋玩法：低调入口 + 底部浮层 */
+.play-trigger {
+  display: inline-flex; align-items: center; gap: 5px;
+  border: 0; background: none; padding: 0;
+  color: var(--muted); font: inherit; font-weight: 800; cursor: pointer;
+  transition: color .12s ease;
+}
+.play-trigger:hover, .play-trigger[aria-expanded="true"] { color: var(--pass-ink); }
+.play-trigger svg { width: 13px; height: 13px; }
+.play-menu {
+  position: fixed; left: 50%; bottom: 28px; z-index: 80;
+  transform: translate(-50%, 10px);
+  display: flex; align-items: stretch; gap: 6px; flex-wrap: wrap; justify-content: center;
+  max-width: calc(100vw - 24px);
+  padding: 8px;
+  background: #fff; border: 1.5px solid var(--line); border-radius: 18px;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, .14);
+  visibility: hidden; opacity: 0; pointer-events: none;
+  transition: opacity .16s ease, transform .16s ease, visibility .16s;
+}
+.play-menu.open { visibility: visible; opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
+body.has-play-bar .play-menu.open { bottom: 92px; }
+.play-item {
+  display: inline-flex; align-items: center; gap: 8px;
+  border: 0; background: transparent; border-radius: 12px;
+  padding: 9px 13px; font: inherit; font-size: 13px; font-weight: 800;
+  color: var(--ink); cursor: pointer; white-space: nowrap;
+  transition: background .12s ease;
+}
+.play-item:hover { background: var(--pass-soft); }
+.play-item svg { width: 16px; height: 16px; color: var(--pass-ink); flex: none; }
+.play-bar {
+  position: fixed; left: 50%; bottom: 26px; z-index: 70;
+  transform: translate(-50%, 14px);
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center;
+  max-width: calc(100vw - 24px);
+  padding: 10px 14px;
+  background: #fff; border: 1.5px solid var(--line); border-radius: 22px;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, .14);
+  visibility: hidden; opacity: 0; pointer-events: none;
+  transition: opacity .18s ease, transform .18s ease, visibility .18s;
+}
+.play-bar.open { visibility: visible; opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
+.tool-btn {
+  width: 32px; height: 32px; border-radius: 50%; flex: none;
+  border: 1.5px solid var(--line); background: var(--pass-soft); color: var(--pass-ink);
+  font-size: 12px; font-weight: 900; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.tool-chip {
+  border: 1.5px solid var(--line); background: #fff; border-radius: 999px;
+  padding: 5px 10px; font: inherit; font-size: 11px; font-weight: 800;
+  color: var(--ink); cursor: pointer; white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.tool-chip:hover { background: var(--pass-soft); }
+.tool-close {
+  border: 0; background: none; color: var(--muted);
+  font-size: 15px; font-weight: 700; cursor: pointer; padding: 4px 6px;
+}
+.tool-close:hover { color: var(--ink); }
+.replay-time { font-size: 13px; font-weight: 900; font-variant-numeric: tabular-nums; min-width: 42px; }
+#replayRange { width: min(190px, 34vw); accent-color: var(--pass-solid); cursor: pointer; }
+.doodle-swatches { display: inline-flex; gap: 6px; }
+.doodle-swatch {
+  width: 23px; height: 23px; border-radius: 7px; cursor: pointer;
+  border: 1.5px solid #dcdcdc; background: #fff;
+  font-size: 11px; font-weight: 900; color: var(--muted);
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.doodle-swatch.a { background: var(--pass-bg); border-color: var(--pass-solid); }
+.doodle-swatch.b { background: var(--mark-bg); border-color: var(--mark-solid); }
+.doodle-swatch.active { box-shadow: 0 0 0 2px var(--pass-ink); }
+body.doodle-mode .grid-day .cell { background: #fff; border-color: #dcdcdc; }
+body.doodle-mode .grid-day .cell.doodle-a { background: var(--pass-bg); border-color: var(--pass-solid); }
+body.doodle-mode .grid-day .cell.doodle-b { background: var(--mark-bg); border-color: var(--mark-solid); }
+
+/* 悬浮提示 */
+.tooltip {
+  position: fixed;
+  z-index: 99;
+  pointer-events: none;
+  background: var(--ink);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 7px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, -140%);
+  transition: opacity .12s ease;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .18);
+}
+.tooltip.show { opacity: 1; }
+
+/* 专注模式 */
+body.focus .hero, body.focus .footer, body.focus .brand-tag { display: none; }
+body.focus .page { max-width: 1400px; padding-top: 16px; }
+body.focus .topbar { margin-bottom: 14px; }
+body.focus .board { padding: 18px 24px; }
+body.focus .grid-day { max-width: min(88vh, 1000px); }
+/* 日视图进入专注后改用 16×9，宽度由剩余视口高度算出，保证 144 格一屏放下。 */
+body.focus[data-view="day"] .grid-day {
+  grid-template-columns: repeat(16, minmax(0, 1fr));
+  max-width: 900px;
+}
+
+:focus-visible { outline: 3px solid var(--pass-solid); outline-offset: 2px; }
+
+@media (max-width: 720px) {
+  .page { padding: 18px 14px 32px; }
+  .footer { grid-template-columns: 1fr; gap: 14px; padding: 18px; border-radius: 22px; }
+  .footer-side { align-items: flex-start; text-align: left; }
+  .topbar { margin-bottom: 24px; }
+  .board { padding: 18px 16px; border-radius: 26px; }
+  .tabs { width: 100%; justify-content: space-between; }
+  .tab { flex: 1; padding: 9px 6px; font-size: 14px; justify-content: center; }
+  .tab small { display: none; }
+  .nav { width: 100%; justify-content: center; }
+  .grid-day { gap: 5px; }
+  body.focus[data-view="day"] .grid-day { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  body.focus[data-view="day"] .page { padding-top: 10px; padding-bottom: 12px; }
+  body.focus[data-view="day"] .topbar { margin-bottom: 8px; }
+  body.focus[data-view="day"] .board { padding-top: 12px; padding-bottom: 12px; }
+  body.focus[data-view="day"] .tabs-row { padding-bottom: 12px; }
+  body.focus[data-view="day"] .board-head { padding-top: 14px; padding-bottom: 12px; }
+  .grid-day .cell { border-radius: 6px; }
+  .grid-month { gap: 5px; }
+  .grid-month .cell { min-height: 58px; padding: 7px; border-radius: 11px; }
+  .grid-month .day-num { font-size: 16px; }
+  .day-jump {
+    opacity: 1; transform: none;
+    right: 5px; top: 5px; bottom: auto;
+    background: none; color: var(--muted); padding: 2px; font-size: 0;
+  }
+  .day-jump::before { content: "↗"; font-size: 13px; font-weight: 800; }
+  .grid-month .cell:hover .day-jump { opacity: 1; transform: none; }
+  .hero h1 { font-size: 32px; }
+  .hero p { font-size: 13px; }
+}
+</style>
+</head>
+<body data-theme="mint">
+<div class="page">
+
+  <header class="topbar">
+    <a class="brand" href="#" id="brandHome" aria-label="回到今天">
+      <svg class="brand-mark" viewBox="0 0 56 28" fill="none" aria-hidden="true">
+        <rect x="3" y="3" width="14" height="10" rx="2.5" fill="#0b0b0b"/>
+        <rect x="21" y="3" width="14" height="10" rx="2.5" fill="#0b0b0b" opacity=".55"/>
+        <rect x="39" y="3" width="14" height="10" rx="2.5" fill="#0b0b0b" opacity=".25"/>
+        <rect x="3" y="15" width="14" height="10" rx="2.5" fill="#0b0b0b" opacity=".25"/>
+        <rect x="21" y="15" width="14" height="10" rx="2.5" fill="#0b0b0b" opacity=".55"/>
+        <rect x="39" y="15" width="14" height="10" rx="2.5" fill="#0b0b0b"/>
+      </svg>
+      <span class="brand-name">time blocks</span>
+      <span class="brand-tag" id="brandTag">方块时间</span>
+    </a>
+    <div class="top-actions">
+      <div class="lang-picker">
+        <button type="button" class="lang-button" id="langButton" aria-haspopup="listbox" aria-expanded="false" aria-controls="langMenu" aria-label="切换语言">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>
+          <span id="langCurrent">简体中文</span>
+        </button>
+        <ul class="lang-menu" id="langMenu" role="listbox" aria-label="切换语言" tabindex="-1" hidden></ul>
+      </div>
+      <div class="swatches" role="group" id="themeGroup">
+        <button class="swatch mint" data-theme-set="mint" aria-label="薄荷绿主题" aria-pressed="true"></button>
+        <button class="swatch peach" data-theme-set="peach" aria-label="蜜桃橙主题" aria-pressed="false"></button>
+      </div>
+      <button class="icon-btn" id="focusBtn" title="一屏 / 专注 (Cmd/Ctrl + E)" aria-label="一屏 / 专注" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3m13-5v3a2 2 0 0 1-2 2h-3"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1 id="heroTitle">把时间，画成方块。</h1>
+    <p id="heroDesc">一天 144 格，一周 168 格；到了月与年，每一格就是一天。<br>看着它们被填满，也看着还剩下多少。</p>
+    <div class="hero-pills">
+      <span class="pill pill-pass" id="heroProgress">→ <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> 今天已过去 0%</span>
+      <span class="pill pill-mark" id="heroMarks" aria-live="polite" aria-atomic="true">→ <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg> 已标记 0 格</span>
+    </div>
+  </section>
+
+  <main class="board">
+    <div class="tabs-row">
+      <div class="tabs" role="tablist" id="tabList" aria-label="时间范围">
+        <button class="tab" role="tab" data-view="day" aria-selected="true"><span class="tab-label">日</span> <small>1D</small></button>
+        <button class="tab" role="tab" data-view="week" aria-selected="false"><span class="tab-label">周</span> <small>7D</small></button>
+        <button class="tab" role="tab" data-view="month" aria-selected="false"><span class="tab-label">月</span> <small>1M</small></button>
+        <button class="tab" role="tab" data-view="year" aria-selected="false"><span class="tab-label">年</span> <small>1Y</small></button>
+      </div>
+      <div class="nav">
+        <button class="icon-btn nav-btn" id="prevBtn" title="上一页 (←)" aria-label="上一页">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <button class="icon-btn" id="todayBtn">今天</button>
+        <button class="icon-btn nav-btn" id="nextBtn" title="下一页 (→)" aria-label="下一页">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="board-head">
+      <div>
+        <h2 class="period-title" id="periodTitle" aria-live="polite"></h2>
+        <p class="period-sub" id="periodSub"></p>
+      </div>
+      <div class="stat-line" id="statLine"></div>
+    </div>
+
+    <div class="view-wrap">
+      <div class="view-scroll" id="gridHost"></div>
+    </div>
+
+    <div class="board-foot">
+      <div class="legend">
+        <span class="legend-item"><i class="legend-box passed"></i> <span id="legendPassed">已流逝</span></span>
+        <span class="legend-item"><i class="legend-box marked"></i> <span id="legendMarked">我的标记</span></span>
+        <span class="legend-item"><i class="legend-box today"></i> <span id="legendToday">此刻 / 今天</span></span>
+      </div>
+      <div class="foot-actions">
+        <span id="footHint">点击方块可标记 · 快捷键 1–4</span>
+        <button class="link-btn" id="clearBtn" hidden>清空标记</button>
+        <button class="play-trigger" id="playBtn" aria-haspopup="menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3ZM19 17l.8 2.2L22 20l-2.2.8L19 23l-.8-2.2L16 20l2.2-.8L19 17Z"/></svg>
+          <span id="playBtnLabel">更多玩法</span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-main">
+      <div class="footer-brandline">
+        <svg class="mascot" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <path d="M23 3c1 6 6 6 7 12 4 1 6 5 5 10-1 7-7 12-14 12S7 32 6 25c-1-6 3-11 9-13 1-4 4-6 8-9Z" fill="#0b0b0b"/>
+          <ellipse cx="16" cy="25" rx="2.6" ry="4.6" fill="#fff"/>
+          <ellipse cx="24" cy="25" rx="2.6" ry="4.6" fill="#fff"/>
+        </svg>
+        <span class="footer-title">Time Blocks</span>
+      </div>
+      <span id="localDataNote">本页的标记、涂鸦、视图、语言、主题和一屏偏好只保存在当前浏览器，不会上传服务器。</span>
+    </div>
+    <div class="footer-side">
+      <span class="footer-github"><a href="https://github.com/sakishum/time-blocks" target="_blank" rel="noopener noreferrer" aria-label="在 GitHub 查看 Time Blocks 的源代码"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.007.372-2.535-.486-2.688-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path></svg><span>github.com/sakishum/time-blocks</span></a></span>
+      <span class="footer-copyright">© 2026 Saki Shum · <a href="./terms.html">使用条款 / Terms</a> · <a href="https://sakishum.com/tools/time-blocks/">sakishum.com/tools/time-blocks/</a></span>
+    </div>
+  </footer>
+</div>
+<div class="tooltip" id="tooltip" role="tooltip"></div>
+
+<div class="play-menu" id="playMenu" role="menu">
+  <button class="play-item" role="menuitem" data-play="replay">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+    <span id="menuReplay">时光回放</span>
+  </button>
+  <button class="play-item" role="menuitem" data-play="doodle">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M17.5 14v7M14 17.5h7"/></svg>
+    <span id="menuDoodle">像素涂鸦</span>
+  </button>
+  <button class="play-item" role="menuitem" data-play="export">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+    <span id="menuExport">导出年度海报</span>
+  </button>
+  <button class="play-item" role="menuitem" data-play="share">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.1 0l2.8-2.8a5 5 0 0 0-7.1-7.1L11.5 4.4M14 11a5 5 0 0 0-7.1 0L4.1 13.8a5 5 0 0 0 7.1 7.1l1.3-1.3"/></svg>
+    <span id="menuShare">复制分享链接</span>
+  </button>
+</div>
+
+<div class="play-bar" id="replayBar" role="region" aria-label="时光回放">
+  <button class="tool-btn" id="replayToggle" aria-label="播放">▶</button>
+  <span class="replay-time" id="replayTime">00:00</span>
+  <input type="range" id="replayRange" min="0" max="1440" step="1" value="0" aria-label="回放时间轴">
+  <button class="tool-chip" id="replaySpeed" title="播放速度">3600×</button>
+  <button class="tool-close" id="replayExit" aria-label="退出回放">✕</button>
+</div>
+
+<div class="play-bar" id="doodleBar" role="region" aria-label="像素涂鸦">
+  <span class="doodle-swatches">
+    <button class="doodle-swatch a active" data-paint="a" aria-label="画笔"></button>
+    <button class="doodle-swatch b" data-paint="b" aria-label="画笔"></button>
+    <button class="doodle-swatch erase" data-paint="0" aria-label="橡皮">✕</button>
+  </span>
+  <button class="tool-chip" id="doodlePattern">换个图案</button>
+  <button class="tool-chip" id="doodleClear">清空画布</button>
+  <button class="tool-close" id="doodleExit" aria-label="退出涂鸦">✕</button>
+</div>
+
+<script>
+'use strict';
+/* ============================================================
+   零依赖原生 JS · 独立实现
+   ============================================================ */
+const STORE_KEY = 'sakishum-time-blocks-marks-v1';
+const THEME_KEY = 'sakishum-time-blocks-theme-v1';
+const LANG_KEY = 'sakishum-time-blocks-lang-v1';
+const DOODLE_KEY = 'sakishum-time-blocks-doodle-v1';
+const VIEW_KEY = 'sakishum-time-blocks-view-v1';
+const FOCUS_KEY = 'sakishum-time-blocks-focus-v1';
+
+/* ============================================================
+   多语言词库：简中 / English / 日本語 / 한국어 / Tiếng Việt / ภาษาไทย
+   日期与星期由 Intl.DateTimeFormat 按语种原生格式化
+   ============================================================ */
+const LANGS = {
+  'zh-CN': {
+    native: '简体中文',
+    title: '方块时间 · Time Blocks',
+    desc: '把时间画成方块：一天 144 格、一周 168 格、一月与一年，一格一天。',
+    brandTag: '方块时间',
+    heroTitle: '把时间，\n画成方块。',
+    heroDesc: '一天 144 格，一周 168 格；到了月与年，每一格就是一天。\n看着它们被填满，也看着还剩下多少。',
+    heroProgress: '今天已过去 {pct}%',
+    heroMarks: '已标记 {n} 格',
+    tabDay: '日', tabWeek: '周', tabMonth: '月', tabYear: '年',
+    today: '今天', prev: '上一页', next: '下一页', focus: '一屏 / 专注',
+    themeMint: '薄荷绿主题', themePeach: '蜜桃橙主题', language: '切换语言', tablist: '时间范围',
+    daySub: '{n} 个方块 · 每格代表 10 分钟',
+    weekSub: '{y} · {n} 个方块 · 每格代表 1 小时',
+    monthSub: '{n} 个方块 · 每格代表 1 天',
+    yearSub: '{n} 个方块 · 每格代表 1 天',
+    yearLabel: '{y}年',
+    elapsed: '已流逝 <b>{pct}%</b>',
+    dayLeft: '剩余 <b>{h} 小时 {m} 分</b>',
+    weekHours: '已过 <b>{n} / 168 小时</b>',
+    monthDays: '本月 <b>{p} / {t} 天</b>',
+    yearDays: '今年 <b>{p} / {t} 天</b>',
+    marked: '标记 <b>{n}</b> 格',
+    minutes10: '10 分钟', markedTip: ' · 已标记', dayMarked: '已标记',
+    viewDay: '一天 144 个方块，每格 10 分钟', viewWeek: '一周 168 个方块，每格 1 小时',
+    viewMonth: '一个月，每格一天', viewYear: '一年，每格一天',
+    legendPassed: '已流逝', legendMarked: '我的标记', legendToday: '此刻 / 今天',
+    footHint: '点击或用方向键选中方块，Enter/空格标记 · 快捷键 1–4', clearMarks: '清空标记',
+    dayJump: '→ 查看', weekCorner: '时 / 日', yearCorner: '月 / 日'
+  },
+  'en': {
+    native: 'English',
+    title: 'Time Blocks',
+    desc: 'Visualize time as blocks: 144 per day, 168 per week, and one per day in a month or year.',
+    brandTag: 'TIME BLOCKS',
+    heroTitle: 'See your time,\nblock by block.',
+    heroDesc: '144 blocks in a day, 168 in a week; in a month or a year, each block is one day.\nWatch them fill up — and see how much is left.',
+    heroProgress: '{pct}% of today has passed',
+    heroMarks: '{n} marked',
+    tabDay: 'Day', tabWeek: 'Week', tabMonth: 'Month', tabYear: 'Year',
+    today: 'Today', prev: 'Previous', next: 'Next', focus: 'One-screen / focus',
+    themeMint: 'Mint theme', themePeach: 'Peach theme', language: 'Change language', tablist: 'Time range',
+    daySub: '{n} blocks · 10 minutes each',
+    weekSub: '{y} · {n} blocks · 1 hour each',
+    monthSub: '{n} blocks · 1 day each',
+    yearSub: '{n} blocks · 1 day each',
+    yearLabel: '{y}',
+    elapsed: '<b>{pct}%</b> elapsed',
+    dayLeft: '<b>{h}h {m}m</b> left',
+    weekHours: 'Passed <b>{n} / 168 hours</b>',
+    monthDays: 'This month <b>{p} / {t} days</b>',
+    yearDays: 'This year <b>{p} / {t} days</b>',
+    marked: '<b>{n}</b> marked',
+    minutes10: '10 minutes', markedTip: ' · marked', dayMarked: 'Marked',
+    viewDay: 'A day as 144 blocks, 10 minutes each', viewWeek: 'A week as 168 blocks, 1 hour each',
+    viewMonth: 'A month, one block per day', viewYear: 'A year, one block per day',
+    legendPassed: 'Elapsed', legendMarked: 'My marks', legendToday: 'Now / Today',
+    footHint: 'Click or use arrow keys to pick a block; Enter marks it · Shortcuts 1–4', clearMarks: 'Clear marks',
+    dayJump: '→ Open day', weekCorner: 'Hour / Day', yearCorner: 'Month / Day'
+  },
+  'ja': {
+    native: '日本語',
+    title: 'ブロック時間 · Time Blocks',
+    desc: '時間をブロックで可視化します：1日144マス、1週間168マス、月と年は1マスが1日です。',
+    brandTag: 'ブロック時間',
+    heroTitle: '時間を、\nブロックに。',
+    heroDesc: '一日は 144 マス、一週間は 168 マス。月と年では、1 マスが 1 日。\n埋まっていく様子と、残っている時間を見つめましょう。',
+    heroProgress: '今日は {pct}% 経過',
+    heroMarks: '{n} マスをマーク',
+    tabDay: '日', tabWeek: '週', tabMonth: '月', tabYear: '年',
+    today: '今日', prev: '前へ', next: '次へ', focus: '一画面 / 集中モード',
+    themeMint: 'ミントテーマ', themePeach: 'ピーチテーマ', language: '言語を切り替える', tablist: '期間',
+    daySub: '{n} マス · 1 マス = 10 分',
+    weekSub: '{y} · {n} マス · 1 マス = 1 時間',
+    monthSub: '{n} マス · 1 マス = 1 日',
+    yearSub: '{n} マス · 1 マス = 1 日',
+    yearLabel: '{y}年',
+    elapsed: '<b>{pct}%</b> 経過',
+    dayLeft: '残り <b>{h} 時間 {m} 分</b>',
+    weekHours: '経過 <b>{n} / 168 時間</b>',
+    monthDays: '今月 <b>{p} / {t} 日</b>',
+    yearDays: '今年 <b>{p} / {t} 日</b>',
+    marked: 'マーク <b>{n}</b> マス',
+    minutes10: '10 分', markedTip: ' · マーク済み', dayMarked: 'マーク済み',
+    viewDay: '一日を 144 マス、1 マス 10 分で表示', viewWeek: '一週間を 168 マス、1 マス 1 時間で表示',
+    viewMonth: '一か月を 1 日 1 マスで表示', viewYear: '一年を 1 日 1 マスで表示',
+    legendPassed: '経過済み', legendMarked: 'マイマーク', legendToday: '現在 / 今日',
+    footHint: 'クリックまたは矢印キーでマスを選び、Enter でマーク · ショートカット 1–4', clearMarks: 'マークを消去',
+    dayJump: '→ この日へ', weekCorner: '時 / 日', yearCorner: '月 / 日'
+  },
+  'ko': {
+    native: '한국어',
+    title: '시간 블록 · Time Blocks',
+    desc: '시간을 블록으로 봅니다: 하루 144칸, 한 주 168칸, 달과 연도는 한 칸이 하루입니다.',
+    brandTag: '시간 블록',
+    heroTitle: '시간을,\n블록으로.',
+    heroDesc: '하루 144칸, 한 주 168칸. 달과 연도에서는 한 칸이 하루입니다.\n채워지는 시간과 남은 시간을 함께 보세요.',
+    heroProgress: '오늘 {pct}% 경과',
+    heroMarks: '{n}칸 표시',
+    tabDay: '일', tabWeek: '주', tabMonth: '월', tabYear: '년',
+    today: '오늘', prev: '이전', next: '다음', focus: '한 화면 / 집중 모드',
+    themeMint: '민트 테마', themePeach: '피치 테마', language: '언어 변경', tablist: '기간',
+    daySub: '{n}칸 · 한 칸 = 10분',
+    weekSub: '{y} · {n}칸 · 한 칸 = 1시간',
+    monthSub: '{n}칸 · 한 칸 = 1일',
+    yearSub: '{n}칸 · 한 칸 = 1일',
+    yearLabel: '{y}년',
+    elapsed: '<b>{pct}%</b> 경과',
+    dayLeft: '남은 시간 <b>{h}시간 {m}분</b>',
+    weekHours: '경과 <b>{n} / 168시간</b>',
+    monthDays: '이번 달 <b>{p} / {t}일</b>',
+    yearDays: '올해 <b>{p} / {t}일</b>',
+    marked: '표시 <b>{n}</b>칸',
+    minutes10: '10분', markedTip: ' · 표시됨', dayMarked: '표시됨',
+    viewDay: '하루 144칸, 한 칸 10분', viewWeek: '한 주 168칸, 한 칸 1시간',
+    viewMonth: '한 달, 하루 한 칸', viewYear: '한 해, 하루 한 칸',
+    legendPassed: '경과', legendMarked: '내 표시', legendToday: '현재 / 오늘',
+    footHint: '클릭하거나 방향키로 블록을 선택하고 Enter로 표시 · 단축키 1–4', clearMarks: '표시 지우기',
+    dayJump: '→ 이날 보기', weekCorner: '시 / 일', yearCorner: '월 / 일'
+  },
+  'vi': {
+    native: 'Tiếng Việt',
+    title: 'Khối thời gian · Time Blocks',
+    desc: 'Biến thời gian thành ô vuông: 144 ô mỗi ngày, 168 ô mỗi tuần, một ô một ngày với tháng và năm.',
+    brandTag: 'KHỐI THỜI GIAN',
+    heroTitle: 'Biến thời gian,\nthành ô vuông.',
+    heroDesc: 'Một ngày 144 ô, một tuần 168 ô; với tháng và năm, mỗi ô là một ngày.\nNhìn những ô được lấp đầy, và những gì còn lại.',
+    heroProgress: 'Hôm nay đã qua {pct}%',
+    heroMarks: 'Đã đánh dấu {n} ô',
+    tabDay: 'Ngày', tabWeek: 'Tuần', tabMonth: 'Tháng', tabYear: 'Năm',
+    today: 'Hôm nay', prev: 'Trước', next: 'Sau', focus: 'Một màn hình / tập trung',
+    themeMint: 'Chủ đề bạc hà', themePeach: 'Chủ đề đào', language: 'Đổi ngôn ngữ', tablist: 'Khoảng thời gian',
+    daySub: '{n} ô · mỗi ô = 10 phút',
+    weekSub: '{y} · {n} ô · mỗi ô = 1 giờ',
+    monthSub: '{n} ô · mỗi ô = 1 ngày',
+    yearSub: '{n} ô · mỗi ô = 1 ngày',
+    yearLabel: 'Năm {y}',
+    elapsed: 'Đã qua <b>{pct}%</b>',
+    dayLeft: 'Còn lại <b>{h} giờ {m} phút</b>',
+    weekHours: 'Đã qua <b>{n} / 168 giờ</b>',
+    monthDays: 'Tháng này <b>{p} / {t} ngày</b>',
+    yearDays: 'Năm nay <b>{p} / {t} ngày</b>',
+    marked: 'Đánh dấu <b>{n}</b> ô',
+    minutes10: '10 phút', markedTip: ' · đã đánh dấu', dayMarked: 'Đã đánh dấu',
+    viewDay: 'Một ngày với 144 ô, mỗi ô 10 phút', viewWeek: 'Một tuần với 168 ô, mỗi ô 1 giờ',
+    viewMonth: 'Một tháng, mỗi ô là một ngày', viewYear: 'Một năm, mỗi ô là một ngày',
+    legendPassed: 'Đã qua', legendMarked: 'Đã đánh dấu', legendToday: 'Hiện tại / Hôm nay',
+    footHint: 'Nhấp hoặc dùng phím mũi tên để chọn ô, Enter để đánh dấu · Phím tắt 1–4', clearMarks: 'Xóa dấu',
+    dayJump: '→ Xem ngày', weekCorner: 'Giờ / Ngày', yearCorner: 'Tháng / Ngày'
+  },
+  'th': {
+    native: 'ภาษาไทย',
+    title: 'บล็อกเวลา · Time Blocks',
+    desc: 'มองเวลาเป็นช่องสี่เหลี่ยม: วันละ 144 ช่อง สัปดาห์ละ 168 ช่อง เดือนและปีช่องละหนึ่งวัน',
+    brandTag: 'บล็อกเวลา',
+    heroTitle: 'มองเวลาเป็น\nช่องสี่เหลี่ยม',
+    heroDesc: 'หนึ่งวันมี 144 ช่อง หนึ่งสัปดาห์มี 168 ช่อง ส่วนเดือนและปีแต่ละช่องคือหนึ่งวัน\nดูช่วงเวลาที่ผ่านไป และเวลาที่ยังเหลืออยู่',
+    heroProgress: 'วันนี้ผ่านไปแล้ว {pct}%',
+    heroMarks: 'ทำเครื่องหมาย {n} ช่อง',
+    tabDay: 'วัน', tabWeek: 'สัปดาห์', tabMonth: 'เดือน', tabYear: 'ปี',
+    today: 'วันนี้', prev: 'ก่อนหน้า', next: 'ถัดไป', focus: 'หนึ่งหน้าจอ / โฟกัส',
+    themeMint: 'โทนมินต์', themePeach: 'โทนพีช', language: 'เปลี่ยนภาษา', tablist: 'ช่วงเวลา',
+    daySub: '{n} ช่อง · 1 ช่อง = 10 นาที',
+    weekSub: '{y} · {n} ช่อง · 1 ช่อง = 1 ชั่วโมง',
+    monthSub: '{n} ช่อง · 1 ช่อง = 1 วัน',
+    yearSub: '{n} ช่อง · 1 ช่อง = 1 วัน',
+    yearLabel: 'ปี {y}',
+    elapsed: 'ผ่านไป <b>{pct}%</b>',
+    dayLeft: 'เหลือ <b>{h} ชม. {m} นาที</b>',
+    weekHours: 'ผ่านไป <b>{n} / 168 ชั่วโมง</b>',
+    monthDays: 'เดือนนี้ <b>{p} / {t} วัน</b>',
+    yearDays: 'ปีนี้ <b>{p} / {t} วัน</b>',
+    marked: 'ทำเครื่องหมาย <b>{n}</b> ช่อง',
+    minutes10: '10 นาที', markedTip: ' · ทำเครื่องหมายแล้ว', dayMarked: 'ทำเครื่องหมายแล้ว',
+    viewDay: 'หนึ่งวัน 144 ช่อง ช่องละ 10 นาที', viewWeek: 'หนึ่งสัปดาห์ 168 ช่อง ช่องละ 1 ชั่วโมง',
+    viewMonth: 'หนึ่งเดือน ช่องละหนึ่งวัน', viewYear: 'หนึ่งปี ช่องละหนึ่งวัน',
+    legendPassed: 'ที่ผ่านไป', legendMarked: 'ที่ทำเครื่องหมาย', legendToday: 'ตอนนี้ / วันนี้',
+    footHint: 'คลิกหรือใช้ปุ่มลูกศรเลือกช่อง กด Enter เพื่อทำเครื่องหมาย · คีย์ลัด 1–4', clearMarks: 'ล้างเครื่องหมาย',
+    dayJump: '→ ดูวันที่นี้', weekCorner: 'ชม. / วัน', yearCorner: 'เดือน / วัน'
+  },
+  'zh-TW': {
+    native: '繁體中文',
+    title: '方塊時間 · Time Blocks',
+    desc: '把時間畫成方塊：一天 144 格、一週 168 格、一月與一年，一格一天。',
+    brandTag: '方塊時間',
+    heroTitle: '把時間，\n畫成方塊。',
+    heroDesc: '一天 144 格，一週 168 格；到了月與年，每一格就是一天。\n看著它們被填滿，也看著還剩下多少。',
+    heroProgress: '今天已過去 {pct}%',
+    heroMarks: '已標記 {n} 格',
+    tabDay: '日', tabWeek: '週', tabMonth: '月', tabYear: '年',
+    today: '今天', prev: '上一頁', next: '下一頁', focus: '一屏 / 專注',
+    themeMint: '薄荷綠主題', themePeach: '蜜桃橙主題', language: '切換語言', tablist: '時間範圍',
+    daySub: '{n} 個方塊 · 每格代表 10 分鐘',
+    weekSub: '{y} · {n} 個方塊 · 每格代表 1 小時',
+    monthSub: '{n} 個方塊 · 每格代表 1 天',
+    yearSub: '{n} 個方塊 · 每格代表 1 天',
+    yearLabel: '{y}年',
+    elapsed: '已流逝 <b>{pct}%</b>',
+    dayLeft: '剩餘 <b>{h} 小時 {m} 分</b>',
+    weekHours: '已過 <b>{n} / 168 小時</b>',
+    monthDays: '本月 <b>{p} / {t} 天</b>',
+    yearDays: '今年 <b>{p} / {t} 天</b>',
+    marked: '標記 <b>{n}</b> 格',
+    minutes10: '10 分鐘', markedTip: ' · 已標記', dayMarked: '已標記',
+    viewDay: '一天 144 個方塊，每格 10 分鐘', viewWeek: '一週 168 個方塊，每格 1 小時',
+    viewMonth: '一個月，每格一天', viewYear: '一年，每格一天',
+    legendPassed: '已流逝', legendMarked: '我的標記', legendToday: '此刻 / 今天',
+    footHint: '點擊或用方向鍵選取方塊，Enter/空白鍵標記 · 快捷鍵 1–4', clearMarks: '清空標記',
+    dayJump: '→ 查看', weekCorner: '時 / 日', yearCorner: '月 / 日'
+  },
+  'ru': {
+    native: 'Русский',
+    title: 'Блоки времени · Time Blocks',
+    desc: 'Визуализируйте время: 144 блоков в дне, 168 в неделе, один блок на день в месяце и году.',
+    brandTag: 'БЛОКИ ВРЕМЕНИ',
+    heroTitle: 'Время,\nв квадратах.',
+    heroDesc: '144 квадратов в дне, 168 в неделе; в месяце и годе каждый квадрат — один день.\nСмотрите, как они заполняются, и сколько времени осталось.',
+    heroProgress: 'Прошло {pct}% дня',
+    heroMarks: 'Отмечено {n} кв.',
+    tabDay: 'День', tabWeek: 'Неделя', tabMonth: 'Месяц', tabYear: 'Год',
+    today: 'Сегодня', prev: 'Назад', next: 'Вперёд', focus: 'Один экран / фокус',
+    themeMint: 'Мятная тема', themePeach: 'Персиковая тема', language: 'Сменить язык', tablist: 'Период',
+    daySub: '{n} кв. · 1 кв. = 10 минут',
+    weekSub: '{y} · {n} кв. · 1 кв. = 1 час',
+    monthSub: '{n} кв. · 1 кв. = 1 день',
+    yearSub: '{n} кв. · 1 кв. = 1 день',
+    yearLabel: '{y} г.',
+    elapsed: 'Прошло <b>{pct}%</b>',
+    dayLeft: 'Осталось <b>{h} ч {m} мин</b>',
+    weekHours: 'Прошло <b>{n} / 168 ч</b>',
+    monthDays: 'В этом месяце <b>{p} / {t} дн.</b>',
+    yearDays: 'В этом году <b>{p} / {t} дн.</b>',
+    marked: 'Отмечено <b>{n}</b> кв.',
+    minutes10: '10 минут', markedTip: ' · отмечено', dayMarked: 'Отмечено',
+    viewDay: 'День из 144 квадратов по 10 минут', viewWeek: 'Неделя из 168 квадратов по 1 часу',
+    viewMonth: 'Месяц, один квадрат на день', viewYear: 'Год, один квадрат на день',
+    legendPassed: 'Прошло', legendMarked: 'Мои отметки', legendToday: 'Сейчас / Сегодня',
+    footHint: 'Выберите блок кликом или стрелками, Enter — отметить · клавиши 1–4', clearMarks: 'Сбросить отметки',
+    dayJump: '→ Открыть день', weekCorner: 'Час / День', yearCorner: 'Месяц / День'
+  },
+  'de': {
+    native: 'Deutsch',
+    title: 'Zeitblöcke · Time Blocks',
+    desc: 'Zeit in Blöcken sehen: 144 pro Tag, 168 pro Woche, ein Block pro Tag in Monat und Jahr.',
+    brandTag: 'ZEITBLÖCKE',
+    heroTitle: 'Zeit,\nBlock für Block.',
+    heroDesc: '144 Blöcke am Tag, 168 in der Woche; im Monat und im Jahr steht jeder Block für einen Tag.\nBeobachten Sie, was vergeht — und was noch bleibt.',
+    heroProgress: '{pct}% des Tages vorbei',
+    heroMarks: '{n} Blöcke markiert',
+    tabDay: 'Tag', tabWeek: 'Woche', tabMonth: 'Monat', tabYear: 'Jahr',
+    today: 'Heute', prev: 'Zurück', next: 'Weiter', focus: 'Ein Bildschirm / Fokus',
+    themeMint: 'Minzfarbe', themePeach: 'Pfirsichfarbe', language: 'Sprache wechseln', tablist: 'Zeitraum',
+    daySub: '{n} Blöcke · je 10 Minuten',
+    weekSub: '{y} · {n} Blöcke · je 1 Stunde',
+    monthSub: '{n} Blöcke · je 1 Tag',
+    yearSub: '{n} Blöcke · je 1 Tag',
+    yearLabel: '{y}',
+    elapsed: '<b>{pct}%</b> vergangen',
+    dayLeft: 'Noch <b>{h} Std. {m} Min.</b>',
+    weekHours: 'Vergangen <b>{n} / 168 Std.</b>',
+    monthDays: 'Diesen Monat <b>{p} / {t} Tage</b>',
+    yearDays: 'Dieses Jahr <b>{p} / {t} Tage</b>',
+    marked: '<b>{n}</b> markiert',
+    minutes10: '10 Minuten', markedTip: ' · markiert', dayMarked: 'Markiert',
+    viewDay: 'Ein Tag in 144 Blöcken à 10 Minuten', viewWeek: 'Eine Woche in 168 Blöcken à 1 Stunde',
+    viewMonth: 'Ein Monat, ein Block pro Tag', viewYear: 'Ein Jahr, ein Block pro Tag',
+    legendPassed: 'Vergangen', legendMarked: 'Meine Markierungen', legendToday: 'Jetzt / Heute',
+    footHint: 'Block anklicken oder mit Pfeiltasten wählen, Enter markiert · Tasten 1–4', clearMarks: 'Markierungen löschen',
+    dayJump: '→ Tag öffnen', weekCorner: 'Std. / Tag', yearCorner: 'Monat / Tag'
+  },
+  'es': {
+    native: 'Español',
+    title: 'Bloques de tiempo · Time Blocks',
+    desc: 'Visualiza el tiempo en bloques: 144 al día, 168 a la semana y uno por día en el mes y el año.',
+    brandTag: 'BLOQUES DE TIEMPO',
+    heroTitle: 'El tiempo,\nbloque a bloque.',
+    heroDesc: '144 bloques al día, 168 a la semana; en el mes y el año, cada bloque es un día.\nMira cómo se llenan y cuánto queda todavía.',
+    heroProgress: '{pct}% del día transcurrido',
+    heroMarks: '{n} bloques marcados',
+    tabDay: 'Día', tabWeek: 'Semana', tabMonth: 'Mes', tabYear: 'Año',
+    today: 'Hoy', prev: 'Anterior', next: 'Siguiente', focus: 'Una pantalla / enfoque',
+    themeMint: 'Tema menta', themePeach: 'Tema melocotón', language: 'Cambiar idioma', tablist: 'Periodo',
+    daySub: '{n} bloques · 10 minutos cada uno',
+    weekSub: '{y} · {n} bloques · 1 hora cada uno',
+    monthSub: '{n} bloques · 1 día cada uno',
+    yearSub: '{n} bloques · 1 día cada uno',
+    yearLabel: '{y}',
+    elapsed: '<b>{pct}%</b> transcurrido',
+    dayLeft: 'Quedan <b>{h} h {m} min</b>',
+    weekHours: 'Transcurrido <b>{n} / 168 h</b>',
+    monthDays: 'Este mes <b>{p} / {t} días</b>',
+    yearDays: 'Este año <b>{p} / {t} días</b>',
+    marked: '<b>{n}</b> marcados',
+    minutes10: '10 minutos', markedTip: ' · marcado', dayMarked: 'Marcado',
+    viewDay: 'Un día en 144 bloques de 10 minutos', viewWeek: 'Una semana en 168 bloques de 1 hora',
+    viewMonth: 'Un mes, un bloque por día', viewYear: 'Un año, un bloque por día',
+    legendPassed: 'Transcurrido', legendMarked: 'Mis marcas', legendToday: 'Ahora / Hoy',
+    footHint: 'Haz clic o usa las flechas para elegir un bloque; Enter para marcar · Atajos 1–4', clearMarks: 'Borrar marcas',
+    dayJump: '→ Ver día', weekCorner: 'Hora / Día', yearCorner: 'Mes / Día'
+  },
+  'pt-BR': {
+    native: 'Português',
+    title: 'Blocos de tempo · Time Blocks',
+    desc: 'Veja o tempo em blocos: 144 por dia, 168 por semana e um por dia no mês e no ano.',
+    brandTag: 'BLOCOS DE TEMPO',
+    heroTitle: 'O tempo,\nem blocos.',
+    heroDesc: '144 blocos por dia, 168 por semana; no mês e no ano, cada bloco é um dia.\nAcompanhe o que já passou e o que ainda resta.',
+    heroProgress: '{pct}% do dia decorrido',
+    heroMarks: '{n} blocos marcados',
+    tabDay: 'Dia', tabWeek: 'Semana', tabMonth: 'Mês', tabYear: 'Ano',
+    today: 'Hoje', prev: 'Anterior', next: 'Próximo', focus: 'Uma tela / foco',
+    themeMint: 'Tema menta', themePeach: 'Tema pêssego', language: 'Trocar idioma', tablist: 'Período',
+    daySub: '{n} blocos · 10 minutos cada',
+    weekSub: '{y} · {n} blocos · 1 hora cada',
+    monthSub: '{n} blocos · 1 dia cada',
+    yearSub: '{n} blocos · 1 dia cada',
+    yearLabel: '{y}',
+    elapsed: '<b>{pct}%</b> decorrido',
+    dayLeft: 'Restam <b>{h} h {m} min</b>',
+    weekHours: 'Decorrido <b>{n} / 168 h</b>',
+    monthDays: 'Este mês <b>{p} / {t} dias</b>',
+    yearDays: 'Este ano <b>{p} / {t} dias</b>',
+    marked: '<b>{n}</b> marcados',
+    minutes10: '10 minutos', markedTip: ' · marcado', dayMarked: 'Marcado',
+    viewDay: 'Um dia em 144 blocos de 10 minutos', viewWeek: 'Uma semana em 168 blocos de 1 hora',
+    viewMonth: 'Um mês, um bloco por dia', viewYear: 'Um ano, um bloco por dia',
+    legendPassed: 'Decorrido', legendMarked: 'Minhas marcações', legendToday: 'Agora / Hoje',
+    footHint: 'Clique ou use as setas para escolher um bloco; Enter para marcar · Atalhos 1–4', clearMarks: 'Limpar marcações',
+    dayJump: '→ Ver dia', weekCorner: 'Hora / Dia', yearCorner: 'Mês / Dia'
+  }
+};
+const LANG_ORDER = ['zh-CN', 'zh-TW', 'en', 'ja', 'ko', 'vi', 'th', 'ru', 'de', 'es', 'pt-BR'];
+
+/* 彩蛋玩法词条，独立分组以免打乱主词库 */
+const PLAY_I18N = {
+  'zh-CN': { playMenu:'更多玩法', playReplay:'时光回放', playDoodle:'像素涂鸦', playExport:'导出年度海报', replayHint:'拖动时间轴，看一天被慢慢填满', doodleHint:'点击方块循环上色，画作会自动保存', replayPlay:'播放', replayPause:'暂停', replayExit:'退出回放', replaySpeed:'播放速度', replayTime:'回放时间', doodlePattern:'换个图案', doodleClear:'清空画布', doodleExit:'退出涂鸦', doodlePaint:'画笔', doodleEraser:'橡皮', posterTitle:'我的 {y}，一格一格' },
+  'zh-TW': { playMenu:'更多玩法', playReplay:'時光回放', playDoodle:'像素塗鴉', playExport:'匯出年度海報', replayHint:'拖曳時間軸，看一天被慢慢填滿', doodleHint:'點擊方塊循環上色，畫作會自動儲存', replayPlay:'播放', replayPause:'暫停', replayExit:'退出回放', replaySpeed:'播放速度', replayTime:'回放時間', doodlePattern:'換個圖案', doodleClear:'清空畫布', doodleExit:'退出塗鴉', doodlePaint:'畫筆', doodleEraser:'橡皮擦', posterTitle:'我的 {y}，一格一格' },
+  'en': { playMenu:'More fun', playReplay:'Time Replay', playDoodle:'Pixel Doodle', playExport:'Export Year Poster', replayHint:'Drag the timeline to watch a day fill up', doodleHint:'Click blocks to cycle colors — your drawing is saved', replayPlay:'Play', replayPause:'Pause', replayExit:'Exit replay', replaySpeed:'Playback speed', replayTime:'Replay time', doodlePattern:'Next pattern', doodleClear:'Clear canvas', doodleExit:'Exit doodle', doodlePaint:'Brush', doodleEraser:'Eraser', posterTitle:'My {y}, one block at a time' },
+  'ja': { playMenu:'もっと楽しむ', playReplay:'タイムリプレイ', playDoodle:'ピクセルアート', playExport:'年間ポスターを書き出す', replayHint:'タイムラインを動かして、一日が埋まっていく様子を見てみましょう', doodleHint:'ブロックをクリックして色を切り替えると、絵は自動で保存されます', replayPlay:'再生', replayPause:'一時停止', replayExit:'リプレイを終了', replaySpeed:'再生速度', replayTime:'リプレイ時刻', doodlePattern:'パターンを切り替える', doodleClear:'キャンバスを消去', doodleExit:'ピクセルアートを終了', doodlePaint:'ブラシ', doodleEraser:'消しゴム', posterTitle:'私の{y}年、ひとマスずつ' },
+  'ko': { playMenu:'더 즐기기', playReplay:'타임 리플레이', playDoodle:'픽셀 낙서', playExport:'연간 포스터 내보내기', replayHint:'타임라인을 끌어서 하루가 채워지는 모습을 보세요', doodleHint:'블록을 클릭해 색을 바꾸면 그림이 자동으로 저장됩니다', replayPlay:'재생', replayPause:'일시정지', replayExit:'리플레이 종료', replaySpeed:'재생 속도', replayTime:'리플레이 시간', doodlePattern:'패턴 바꾸기', doodleClear:'캔버스 지우기', doodleExit:'낙서 종료', doodlePaint:'브러시', doodleEraser:'지우개', posterTitle:'나의 {y}년, 한 칸씩' },
+  'vi': { playMenu:'Thêm niềm vui', playReplay:'Phát lại thời gian', playDoodle:'Vẽ pixel', playExport:'Xuất áp phích năm', replayHint:'Kéo thanh thời gian để xem một ngày được lấp đầy', doodleHint:'Nhấn vào ô để đổi màu — tác phẩm được tự động lưu', replayPlay:'Phát', replayPause:'Tạm dừng', replayExit:'Thoát phát lại', replaySpeed:'Tốc độ phát', replayTime:'Thời gian phát lại', doodlePattern:'Đổi mẫu', doodleClear:'Xóa khung vẽ', doodleExit:'Thoát vẽ', doodlePaint:'Cọ vẽ', doodleEraser:'Tẩy', posterTitle:'Năm {y} của tôi, từng ô một' },
+  'th': { playMenu:'เพิ่มความสนุก', playReplay:'ย้อนเวลา', playDoodle:'วาดพิกเซล', playExport:'ส่งออกโปสเตอร์ประจำปี', replayHint:'ลากแถบเวลาเพื่อดูหนึ่งวันเต็มขึ้นเรื่อย ๆ', doodleHint:'คลิกช่องเพื่อเปลี่ยนสี ภาพจะถูกบันทึกอัตโนมัติ', replayPlay:'เล่น', replayPause:'หยุดชั่วคราว', replayExit:'ออกจากการย้อนเวลา', replaySpeed:'ความเร็วในการเล่น', replayTime:'เวลาที่เล่น', doodlePattern:'เปลี่ยนลาย', doodleClear:'ล้างภาพวาด', doodleExit:'ออกจากการวาด', doodlePaint:'แปรง', doodleEraser:'ยางลบ', posterTitle:'{y} ของฉัน ทีละช่อง' },
+  'ru': { playMenu:'Ещё интересное', playReplay:'Повтор времени', playDoodle:'Пиксельный рисунок', playExport:'Экспорт постера года', replayHint:'Перетащите ползунок и посмотрите, как заполняется день', doodleHint:'Нажимайте на квадраты для смены цвета — рисунок сохраняется', replayPlay:'Воспроизвести', replayPause:'Пауза', replayExit:'Выйти из повтора', replaySpeed:'Скорость', replayTime:'Время повтора', doodlePattern:'Другой узор', doodleClear:'Очистить холст', doodleExit:'Выйти из рисования', doodlePaint:'Кисть', doodleEraser:'Ластик', posterTitle:'Мой {y} год, квадрат за квадратом' },
+  'de': { playMenu:'Mehr Spaß', playReplay:'Zeit-Replay', playDoodle:'Pixel-Kritzeln', playExport:'Jahresplakat exportieren', replayHint:'Ziehen Sie die Zeitleiste und sehen Sie, wie sich ein Tag füllt', doodleHint:'Klicken Sie auf Blöcke zum Wechseln der Farbe — das Bild wird gespeichert', replayPlay:'Abspielen', replayPause:'Pause', replayExit:'Replay beenden', replaySpeed:'Geschwindigkeit', replayTime:'Replay-Zeit', doodlePattern:'Neues Muster', doodleClear:'Leinwand leeren', doodleExit:'Kritzeln beenden', doodlePaint:'Pinsel', doodleEraser:'Radiergummi', posterTitle:'Mein {y}, Block für Block' },
+  'es': { playMenu:'Más diversión', playReplay:'Repaso del tiempo', playDoodle:'Dibujo de píxeles', playExport:'Exportar póster del año', replayHint:'Arrastra la línea de tiempo para ver cómo se llena un día', doodleHint:'Haz clic en los bloques para cambiar de color — el dibujo se guarda', replayPlay:'Reproducir', replayPause:'Pausar', replayExit:'Salir del repaso', replaySpeed:'Velocidad', replayTime:'Hora del repaso', doodlePattern:'Otro patrón', doodleClear:'Borrar lienzo', doodleExit:'Salir del dibujo', doodlePaint:'Pincel', doodleEraser:'Borrador', posterTitle:'Mi {y}, bloque a bloque' },
+  'pt-BR': { playMenu:'Mais diversão', playReplay:'Replay do tempo', playDoodle:'Desenho em pixels', playExport:'Exportar pôster do ano', replayHint:'Arraste a linha do tempo para ver um dia se preencher', doodleHint:'Clique nos blocos para trocar a cor — o desenho é salvo', replayPlay:'Reproduzir', replayPause:'Pausar', replayExit:'Sair do replay', replaySpeed:'Velocidade', replayTime:'Horário do replay', doodlePattern:'Outro padrão', doodleClear:'Limpar tela', doodleExit:'Sair do desenho', doodlePaint:'Pincel', doodleEraser:'Borracha', posterTitle:'Meu {y}, bloco a bloco' }
+};
+for (const code of LANG_ORDER) Object.assign(LANGS[code], PLAY_I18N[code] || PLAY_I18N.en);
+
+const SHARE_I18N = {
+  'zh-CN': { playShare:'复制分享链接', copied:'已复制链接', shareFail:'复制失败，请复制地址栏' },
+  'zh-TW': { playShare:'複製分享連結', copied:'已複製連結', shareFail:'複製失敗，請複製網址列' },
+  'en': { playShare:'Copy share link', copied:'Link copied', shareFail:'Copy failed — use the address bar' },
+  'ja': { playShare:'共有リンクをコピー', copied:'リンクをコピーしました', shareFail:'コピーできませんでした。アドレスバーからコピーしてください' },
+  'ko': { playShare:'공유 링크 복사', copied:'링크가 복사되었습니다', shareFail:'복사 실패 — 주소창에서 복사해 주세요' },
+  'vi': { playShare:'Sao chép liên kết chia sẻ', copied:'Đã sao chép', shareFail:'Sao chép thất bại — hãy sao chép từ thanh địa chỉ' },
+  'th': { playShare:'คัดลอกลิงก์แชร์', copied:'คัดลอกแล้ว', shareFail:'คัดลอกไม่สำเร็จ — ให้คัดลอกจากแถบที่อยู่' },
+  'ru': { playShare:'Скопировать ссылку', copied:'Ссылка скопирована', shareFail:'Не удалось скопировать — скопируйте из адресной строки' },
+  'de': { playShare:'Freigabelink kopieren', copied:'Link kopiert', shareFail:'Kopieren fehlgeschlagen — bitte aus der Adresszeile kopieren' },
+  'es': { playShare:'Copiar enlace', copied:'Enlace copiado', shareFail:'No se pudo copiar — copia desde la barra de direcciones' },
+  'pt-BR': { playShare:'Copiar link', copied:'Link copiado', shareFail:'Falha ao copiar — copie pela barra de endereço' }
+};
+for (const code of LANG_ORDER) Object.assign(LANGS[code], SHARE_I18N[code] || SHARE_I18N.en);
+
+const HOME_I18N = {
+  'zh-CN': { homeToday:'回到今天' },
+  'zh-TW': { homeToday:'回到今天' },
+  'en': { homeToday:'Back to today' },
+  'ja': { homeToday:'今日に戻る' },
+  'ko': { homeToday:'오늘로 돌아가기' },
+  'vi': { homeToday:'Về hôm nay' },
+  'th': { homeToday:'กลับไปวันนี้' },
+  'ru': { homeToday:'Вернуться к сегодняшнему дню' },
+  'de': { homeToday:'Zurück zu heute' },
+  'es': { homeToday:'Volver a hoy' },
+  'pt-BR': { homeToday:'Voltar para hoje' }
+};
+for (const code of LANG_ORDER) Object.assign(LANGS[code], HOME_I18N[code] || HOME_I18N.en);
+
+const LOCAL_DATA_I18N = {
+  'zh-CN': '本页的标记、涂鸦、语言和主题设置只保存在当前浏览器，不会上传服务器。',
+  'zh-TW': '本頁的標記、塗鴉、視圖、語言、主題與一屏偏好只儲存在目前瀏覽器，不會上傳伺服器。',
+  'en': 'Marks, doodles, view, language, theme, and one-screen preferences are stored only in this browser and are never uploaded.',
+  'ja': 'マーク、落書き、表示、言語、テーマ、一画面設定はこのブラウザにのみ保存され、サーバーには送信されません。',
+  'ko': '표시, 낙서, 보기, 언어, 테마, 한 화면 설정은 이 브라우저에만 저장되며 서버로 전송되지 않습니다.',
+  'vi': 'Các dấu, hình vẽ, chế độ xem, ngôn ngữ, chủ đề và tùy chọn một màn hình chỉ được lưu trong trình duyệt này và không được tải lên máy chủ.',
+  'th': 'เครื่องหมาย ภาพวาด มุมมอง ภาษา ธีม และการตั้งค่าหนึ่งหน้าจอจะถูกเก็บไว้ในเบราว์เซอร์นี้เท่านั้น และจะไม่ถูกอัปโหลดไปยังเซิร์ฟเวอร์',
+  'ru': 'Отметки, рисунки, вид, язык, тема и настройка одного экрана хранятся только в этом браузере и не отправляются на сервер.',
+  'de': 'Markierungen, Kritzeleien, Ansicht, Sprache, Design und Ein-Bildschirm-Einstellung werden nur in diesem Browser gespeichert und nicht auf einen Server hochgeladen.',
+  'es': 'Las marcas, los dibujos, la vista, el idioma, el tema y las preferencias de una sola pantalla se guardan solo en este navegador y no se suben a ningún servidor.',
+  'pt-BR': 'As marcações, os desenhos, a visualização, o idioma, o tema e as preferências de uma tela ficam salvos apenas neste navegador e não são enviados a nenhum servidor.'
+};
+for (const code of LANG_ORDER) LANGS[code].localDataNote = LOCAL_DATA_I18N[code] || LOCAL_DATA_I18N.en;
+
+function detectLang() {
+  try {
+    const saved = localStorage.getItem(LANG_KEY);
+    if (saved && LANGS[saved]) return saved;
+  } catch {}
+  const list = (navigator.languages && navigator.languages.length)
+    ? navigator.languages : [navigator.language || 'en'];
+  for (const raw of list) {
+    const tag = String(raw).toLowerCase();
+    if (tag.startsWith('zh-hant') || /^zh-(tw|hk|mo)/.test(tag)) return 'zh-TW';
+    if (tag.startsWith('zh')) return 'zh-CN';
+    if (tag.startsWith('ja')) return 'ja';
+    if (tag.startsWith('ko')) return 'ko';
+    if (tag.startsWith('vi')) return 'vi';
+    if (tag.startsWith('th')) return 'th';
+    if (tag.startsWith('ru')) return 'ru';
+    if (tag.startsWith('de')) return 'de';
+    if (tag.startsWith('es')) return 'es';
+    if (tag.startsWith('pt')) return 'pt-BR';
+    if (tag.startsWith('en')) return 'en';
+  }
+  return 'en';
+}
+
+const pad = n => String(n).padStart(2, '0');
+const startOfDay = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const addMonths = (d, n) => new Date(d.getFullYear(), d.getMonth() + n, 1);
+const addYears = (d, n) => new Date(d.getFullYear() + n, d.getMonth(), d.getDate());
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const mondayOf = d => addDays(startOfDay(d), -((startOfDay(d).getDay() + 6) % 7));
+const daysInMonth = (y, m) => new Date(y, m + 1, 0).getDate();
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function t(key, vars = {}) {
+  let s = LANGS[state.lang][key] ?? LANGS.en[key] ?? key;
+  for (const [k, v] of Object.entries(vars)) s = s.replaceAll('{' + k + '}', v);
+  return s;
+}
+const fmt = (d, opts) => new Intl.DateTimeFormat(state.lang, { calendar: 'gregory', ...opts }).format(d);
+const fullDate = d => fmt(d, { year: 'numeric', month: 'long', day: 'numeric' });
+const shortDate = d => fmt(d, { month: 'short', day: 'numeric' });
+const yearMonth = d => fmt(d, { year: 'numeric', month: 'long' });
+const weekdayLong = d => fmt(d, { weekday: 'long' });
+const weekdayShort = d => fmt(d, { weekday: 'short' });
+
+const VALID_MARK_KEY = /^(day:\d{4}-\d{2}-\d{2}|slot:\d{4}-\d{2}-\d{2}:(?:[0-9]|[1-9][0-9]|1[0-3][0-9])|hour:\d{4}-\d{2}-\d{2}:(?:[01]?[0-9]|2[0-3]))$/;
+function loadMarks() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORE_KEY) || '[]');
+    return new Set(Array.isArray(raw) ? raw.filter(k => typeof k === 'string' && VALID_MARK_KEY.test(k)) : []);
+  } catch { return new Set(); }
+}
+function saveMarks() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify([...state.marks])); } catch {}
+}
+function loadDoodles() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(DOODLE_KEY) || '{}');
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+    const clean = {};
+    for (const [k, v] of Object.entries(raw)) {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(k) && typeof v === 'string' && /^[0ab]{144}$/.test(v)) clean[k] = v;
+    }
+    return clean;
+  } catch { return {}; }
+}
+function saveDoodles() {
+  try { localStorage.setItem(DOODLE_KEY, JSON.stringify(state.doodles)); } catch {}
+}
+// 由全部标记键反推「哪些天有标记」，让日/周与月/年的标记双向可见
+function computeMarkedDays() {
+  const days = new Set();
+  for (const key of state.marks) {
+    if (typeof key !== 'string') continue;
+    const parts = key.split(':');
+    if (parts.length >= 2 && parts[1]) days.add(parts[1]);
+  }
+  return days;
+}
+function isInPeriod(anchor, dayStr, view) {
+  const [y, m, d] = dayStr.split('-').map(Number);
+  const ref = new Date(y, m - 1, d);
+  if (view === 'day') return iso(anchor) === dayStr;
+  if (view === 'week') return iso(mondayOf(anchor)) === iso(mondayOf(ref));
+  if (view === 'month') return anchor.getFullYear() === y && anchor.getMonth() === m - 1;
+  return anchor.getFullYear() === y;
+}
+
+function parseUrlState() {
+  try {
+    const q = new URLSearchParams(location.search);
+    const view = q.get('view'), date = q.get('date'), lang = q.get('lang'), theme = q.get('theme'), fit = q.get('fit');
+    let d = null;
+    if (date && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      const [y, m, day] = date.split('-').map(Number);
+      const dt = new Date(y, m - 1, day);
+      if (dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === day) d = dt;
+    }
+    return {
+      view: ['day', 'week', 'month', 'year'].includes(view) ? view : null,
+      date: d,
+      lang: LANGS[lang] ? lang : null,
+      theme: ['mint', 'peach'].includes(theme) ? theme : null,
+      focus: fit === '1' ? true : fit === '0' ? false : null
+    };
+  } catch { return {}; }
+}
+const urlState = parseUrlState();
+
+function loadSavedView() {
+  try {
+    const saved = localStorage.getItem(VIEW_KEY);
+    return ['day', 'week', 'month', 'year'].includes(saved) ? saved : null;
+  } catch { return null; }
+}
+function loadSavedFocus() {
+  try { return localStorage.getItem(FOCUS_KEY) === '1'; } catch { return false; }
+}
+
+const state = {
+  view: urlState.view || loadSavedView() || 'day',
+  anchor: urlState.date || startOfDay(new Date()),
+  marks: loadMarks(),
+  theme: urlState.theme || (() => { try { return localStorage.getItem(THEME_KEY) || 'mint'; } catch { return 'mint'; } })(),
+  lang: urlState.lang || detectLang(),
+  sharedLang: !!urlState.lang,
+  sharedTheme: !!urlState.theme,
+  focus: typeof urlState.focus === 'boolean' ? urlState.focus : loadSavedFocus(),
+  now: new Date(),
+  lastSeenDay: iso(new Date()),
+  replay: null,   // { minutes, playing, speed }，虚拟时间
+  doodle: null,   // { dateKey, brush, patternIndex }，日视图涂鸦模式
+  doodles: loadDoodles()
+};
+state.markedDays = computeMarkedDays();
+
+const $ = sel => document.querySelector(sel);
+const setText = (sel, v) => { const el = $(sel); if (el.textContent !== v) el.textContent = v; };
+const setHTML = (sel, v) => { const el = $(sel); if (el.innerHTML !== v) el.innerHTML = v; };
+const gridHost = $('#gridHost');
+const tooltip = $('#tooltip');
+
+function applyTheme(theme) {
+  state.theme = theme;
+  document.body.dataset.theme = theme;
+  document.querySelectorAll('[data-theme-set]').forEach(b => {
+    b.setAttribute('aria-pressed', String(b.dataset.themeSet === theme));
+  });
+  try { localStorage.setItem(THEME_KEY, theme); } catch {}
+  if (state.sharedTheme) syncUrl();
+}
+
+function setFocus(on, persist = true) {
+  state.focus = !!on;
+  document.body.classList.toggle('focus', state.focus);
+  $('#focusBtn').classList.toggle('is-active', state.focus);
+  $('#focusBtn').setAttribute('aria-pressed', String(state.focus));
+  if (persist) {
+    try { localStorage.setItem(FOCUS_KEY, state.focus ? '1' : '0'); } catch {}
+  }
+  fitFocusDayGrid();
+  if (persist && !state.replay && !state.doodle) syncUrl();
+}
+
+function joinHeroLines(text) {
+  return text.replace(/\n/g, (match, offset, source) =>
+    /[\u3000-\u9fff\uff00-\uffef\u2026]/.test(source[offset - 1] || '') ? '' : ' ');
+}
+
+function applyI18n() {
+  document.documentElement.lang = state.lang;
+  const titleText = t('title');
+  const descText = t('desc');
+  document.title = titleText;
+  $('meta[name="description"]').content = descText;
+  document.querySelectorAll('meta[property="og:title"], meta[name="twitter:title"]').forEach(el => { el.content = titleText; });
+  document.querySelectorAll('meta[property="og:description"], meta[name="twitter:description"]').forEach(el => { el.content = descText; });
+  const ogLocales = {
+    'zh-CN': 'zh_CN', 'zh-TW': 'zh_TW', 'en': 'en_US', 'ja': 'ja_JP', 'ko': 'ko_KR',
+    'vi': 'vi_VN', 'th': 'th_TH', 'ru': 'ru_RU', 'de': 'de_DE', 'es': 'es_ES', 'pt-BR': 'pt_BR'
+  };
+  const ogLocale = $('meta[property="og:locale"]');
+  if (ogLocale) ogLocale.content = ogLocales[state.lang] || 'en_US';
+  $('#brandTag').textContent = t('brandTag');
+  $('#brandHome').setAttribute('aria-label', t('homeToday'));
+  $('#heroTitle').textContent = joinHeroLines(t('heroTitle'));
+  $('#heroDesc').textContent = joinHeroLines(t('heroDesc'));
+  document.querySelectorAll('.tab').forEach(b => {
+    b.querySelector('.tab-label').textContent = t('tab' + b.dataset.view.charAt(0).toUpperCase() + b.dataset.view.slice(1));
+  });
+  $('#tabList').setAttribute('aria-label', t('tablist'));
+  $('#todayBtn').textContent = t('today');
+  $('#prevBtn').title = t('prev') + ' (←)';
+  $('#prevBtn').setAttribute('aria-label', t('prev'));
+  $('#nextBtn').title = t('next') + ' (→)';
+  $('#nextBtn').setAttribute('aria-label', t('next'));
+  $('#focusBtn').title = t('focus') + ' (Cmd/Ctrl + E)';
+  $('#focusBtn').setAttribute('aria-label', t('focus'));
+  $('#themeGroup').setAttribute('aria-label', t('themeMint') + ' / ' + t('themePeach'));
+  document.querySelector('[data-theme-set="mint"]').setAttribute('aria-label', t('themeMint'));
+  document.querySelector('[data-theme-set="peach"]').setAttribute('aria-label', t('themePeach'));
+  $('#langButton').setAttribute('aria-label', t('language'));
+  $('#langMenu').setAttribute('aria-label', t('language'));
+  $('#legendPassed').textContent = t('legendPassed');
+  $('#legendMarked').textContent = t('legendMarked');
+  $('#legendToday').textContent = t('legendToday');
+  $('#localDataNote').textContent = t('localDataNote');
+  $('#langCurrent').textContent = LANGS[state.lang].native;
+  $('#langMenu').querySelectorAll('.lang-option').forEach(option => {
+    const selected = option.dataset.lang === state.lang;
+    option.setAttribute('aria-selected', String(selected));
+  });
+  $('#playBtnLabel').textContent = t('playMenu');
+  $('#menuReplay').textContent = t('playReplay');
+  $('#menuDoodle').textContent = t('playDoodle');
+  $('#menuExport').textContent = t('playExport');
+  $('#menuShare').textContent = t('playShare');
+  $('#doodlePattern').textContent = t('doodlePattern');
+  $('#doodleClear').textContent = t('doodleClear');
+  $('#replaySpeed').title = t('replaySpeed');
+  $('#replayRange').setAttribute('aria-label', t('replayTime'));
+  $('#playMenu').setAttribute('aria-label', t('playMenu'));
+  $('#replayBar').setAttribute('aria-label', t('playReplay'));
+  $('#doodleBar').setAttribute('aria-label', t('playDoodle'));
+  for (const b of document.querySelectorAll('.doodle-swatch')) {
+    b.setAttribute('aria-label', b.dataset.paint === '0' ? t('doodleEraser') : t('doodlePaint'));
+  }
+  refreshPlayLabels();
+  refreshFootHint();
+}
+
+function refreshFootHint() {
+  $('#footHint').textContent = state.doodle ? t('doodleHint') : (state.replay ? t('replayHint') : t('footHint'));
+}
+function refreshPlayLabels() {
+  $('#replayToggle').textContent = state.replay && state.replay.playing ? '⏸' : '▶';
+  $('#replayToggle').setAttribute('aria-label', state.replay && state.replay.playing ? t('replayPause') : t('replayPlay'));
+  $('#replayExit').setAttribute('aria-label', t('replayExit'));
+  $('#doodleExit').setAttribute('aria-label', t('doodleExit'));
+}
+
+/* ---------- 各视图 DOM 构建 ---------- */
+function buildDay() {
+  const d = state.anchor;
+  const dateKey = iso(d);
+  let html = `<div class="grid-day" role="grid" aria-multiselectable="true" aria-describedby="footHint" aria-label="${esc(t('viewDay'))}">`;
+  for (let i = 0; i < 144; i++) {
+    const fromM = i * 10, toM = fromM + 10;
+    const from = `${pad(Math.floor(fromM / 60))}:${pad(fromM % 60)}`;
+    const to = `${pad(Math.floor(toM / 60))}:${pad(toM % 60)}`;
+    const key = `slot:${dateKey}:${i}`;
+    const tip = `${shortDate(d)} ${from} – ${to} · ${t('minutes10')}`;
+    html += `<div class="cell" role="gridcell" data-key="${key}" data-date="${dateKey}" data-slot="${i}" data-tip="${esc(tip)}" aria-label="${esc(tip)}"></div>`;
+  }
+  return html + '</div>';
+}
+
+function buildWeek() {
+  const start = mondayOf(state.anchor);
+  let html = `<div class="grid-week" role="grid" aria-multiselectable="true" aria-describedby="footHint" aria-label="${esc(t('viewWeek'))}">`;
+  html += `<div class="week-corner">${esc(t('weekCorner'))}</div>`;
+  for (let h = 0; h < 24; h++) {
+    html += `<div class="week-hour${h % 3 === 0 ? ' major' : ''}">${h % 3 === 0 ? pad(h) : ''}</div>`;
+  }
+  for (let row = 0; row < 7; row++) {
+    const d = addDays(start, row);
+    const dateKey = iso(d);
+    html += `<div class="week-daylabel" data-label-date="${dateKey}"><span class="dow">${esc(weekdayShort(d))}</span><span class="dom">${esc(shortDate(d))}</span><span class="dot" hidden></span></div>`;
+    for (let h = 0; h < 24; h++) {
+      const key = `hour:${dateKey}:${h}`;
+      const tip = `${shortDate(d)} ${weekdayShort(d)} · ${pad(h)}:00 – ${pad((h + 1) % 24)}:00`;
+      html += `<div class="cell" role="gridcell" data-key="${key}" data-date="${dateKey}" data-hour="${h}" data-tip="${esc(tip)}" aria-label="${esc(tip)}"></div>`;
+    }
+  }
+  return html + '</div>';
+}
+
+function buildMonth() {
+  const y = state.anchor.getFullYear(), m = state.anchor.getMonth();
+  const first = new Date(y, m, 1);
+  const start = mondayOf(first);
+  const total = daysInMonth(y, m);
+  const count = Math.max(35, Math.ceil((((first.getDay() + 6) % 7) + total) / 7) * 7);
+  const baseMonday = mondayOf(new Date());
+  let html = '<div class="weekday-head">' +
+    Array.from({ length: 7 }, (_, i) => {
+      const wd = weekdayShort(addDays(baseMonday, i));
+      return `<span class="${i >= 5 ? 'we' : ''}">${esc(wd)}</span>`;
+    }).join('') +
+    `</div><div class="grid-month" role="grid" aria-multiselectable="true" aria-describedby="footHint" aria-label="${esc(t('viewMonth'))}">`;
+  for (let i = 0; i < count; i++) {
+    const d = addDays(start, i);
+    if (d.getMonth() !== m) { html += '<div class="cell outside" aria-hidden="true"></div>'; continue; }
+    const dateKey = iso(d);
+    const key = `day:${dateKey}`;
+    const tip = `${fullDate(d)} · ${weekdayLong(d)}`;
+    html += `<div class="cell" role="gridcell" data-key="${key}" data-date="${dateKey}" data-tip="${esc(tip)}" aria-label="${esc(tip)}">
+      <span class="day-num">${d.getDate()}</span>
+      <span class="day-status"></span>
+      <span class="day-jump">${esc(t('dayJump'))}</span>
+    </div>`;
+  }
+  return html + '</div>';
+}
+
+function buildYear() {
+  const y = state.anchor.getFullYear();
+  let html = `<div class="grid-year" role="grid" aria-multiselectable="true" aria-describedby="footHint" aria-label="${esc(t('viewYear'))}"><div class="year-corner">${esc(t('yearCorner'))}</div>`;
+  for (let day = 1; day <= 31; day++) html += `<div class="year-col">${day}</div>`;
+  for (let m = 0; m < 12; m++) {
+    const monthDate = new Date(y, m, 1);
+    const monthName = fmt(monthDate, { month: 'short' });
+    html += `<button type="button" class="year-month" data-month="${m}" title="${esc(yearMonth(monthDate))}" aria-label="${esc(yearMonth(monthDate))}">${esc(monthName)}</button>`;
+    const max = daysInMonth(y, m);
+    for (let day = 1; day <= 31; day++) {
+      if (day > max) { html += '<div class="cell void" aria-hidden="true"></div>'; continue; }
+      const d = new Date(y, m, day);
+      const dateKey = iso(d);
+      const tip = `${fullDate(d)} · ${weekdayLong(d)}`;
+      html += `<div class="cell" role="gridcell" data-key="day:${dateKey}" data-date="${dateKey}" data-tip="${esc(tip)}" aria-label="${esc(tip)}"></div>`;
+    }
+  }
+  return html + '</div>';
+}
+
+/* ---------- 进度与状态刷新 ---------- */
+function update() {
+  state.now = new Date();
+  const now = state.now;
+  const today = startOfDay(now);
+  const todayKey = iso(today);
+  // 跨过零点：如果用户原本停在当前周期，自动跟随到新的一天
+  if (!state.replay && state.lastSeenDay !== todayKey) {
+    const prevDay = state.lastSeenDay;
+    state.lastSeenDay = todayKey;
+    if (prevDay && isInPeriod(state.anchor, prevDay, state.view)) {
+      state.anchor = today;
+      render();
+      return;
+    }
+  }
+  // 用墙钟时间而非毫秒差，避免夏令时 23/25 小时日导致进度与钟点错位
+  const minutesNow = state.replay
+    ? state.replay.minutes
+    : now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
+  const hourNow = Math.floor(minutesNow / 60);
+  const minInHour = minutesNow % 60;
+
+  const cells = gridHost.querySelectorAll('.cell[data-key]');
+  const doodleKey = state.doodle ? iso(state.anchor) : '';
+  const doodlePixels = doodleKey ? (state.doodles[doodleKey] || '') : '';
+  let total = 0, passed = 0, marked = 0;
+  for (const cell of cells) {
+    const key = cell.dataset.key;
+    const dateKey = cell.dataset.date;
+    const isMarked = (state.view === 'day' || state.view === 'week')
+      ? (state.marks.has(key) || state.marks.has('day:' + dateKey))
+      : state.markedDays.has(dateKey);
+    const selectedValue = String(isMarked);
+    if (cell.getAttribute('aria-selected') !== selectedValue) cell.setAttribute('aria-selected', selectedValue);
+    const cellLabel = cell.dataset.tip + (isMarked ? t('markedTip') : '');
+    if (cell.getAttribute('aria-label') !== cellLabel) cell.setAttribute('aria-label', cellLabel);
+    let status = 'future', fill = 0;
+    if (state.view === 'day') {
+      const i = Number(cell.dataset.slot);
+      total++;
+      if (dateKey < todayKey) status = 'passed';
+      else if (dateKey === todayKey) {
+        if (i < Math.floor(minutesNow / 10)) status = 'passed';
+        else if (i === Math.floor(minutesNow / 10)) { status = 'current'; fill = (minutesNow % 10) * 10; }
+      }
+    } else if (state.view === 'week') {
+      const h = Number(cell.dataset.hour);
+      total++;
+      if (dateKey < todayKey) status = 'passed';
+      else if (dateKey === todayKey) {
+        if (h < hourNow) status = 'passed';
+        else if (h === hourNow) { status = 'current'; fill = (minInHour / 60) * 100; }
+      }
+    } else {
+      total++;
+      if (dateKey < todayKey) status = 'passed';
+      else if (dateKey === todayKey) { status = 'current'; fill = (minutesNow / 1440) * 100; }
+    }
+    if (status === 'passed' || (status === 'current' && fill >= 100)) passed++;
+    if (isMarked) marked++;
+
+    let cls = 'cell';
+    if (doodleKey && state.view === 'day') {
+      const p = doodlePixels[Number(cell.dataset.slot)] || '0';
+      if (p === 'a') cls += ' doodle-a';
+      else if (p === 'b') cls += ' doodle-b';
+    } else {
+      if (status === 'passed') cls += ' is-passed';
+      if (status === 'current') cls += ' is-current';
+      if (isMarked) cls += ' is-marked';
+    }
+    if (cell.className !== cls) cell.className = cls;
+    if (status === 'current' && !doodleKey) {
+      const value = fill.toFixed(1) + '%';
+      if (cell.style.getPropertyValue('--fill') !== value) cell.style.setProperty('--fill', value);
+    } else if (cell.style.getPropertyValue('--fill')) {
+      cell.style.removeProperty('--fill');
+    }
+
+    if (state.view === 'month' || state.view === 'year') {
+      const statusEl = cell.querySelector('.day-status');
+      if (statusEl) {
+        const html = isMarked ? `<span class="day-badge">${esc(t('dayMarked'))}</span>` : '';
+        if (statusEl.innerHTML !== html) statusEl.innerHTML = html;
+      }
+    }
+  }
+
+  // 周视图左侧「今天」小圆点
+  gridHost.querySelectorAll('.week-daylabel').forEach(el => {
+    el.classList.toggle('is-today', el.dataset.labelDate === todayKey);
+    const dot = el.querySelector('.dot');
+    if (dot) dot.hidden = el.dataset.labelDate !== todayKey;
+  });
+
+  // 标题与统计
+  const a = state.anchor;
+  let title = '', sub = '';
+  if (state.view === 'day') {
+    title = `${fullDate(a)} · ${weekdayLong(a)}`;
+    sub = t('daySub', { n: 144 });
+  } else if (state.view === 'week') {
+    const s = mondayOf(a), e = addDays(s, 6);
+    title = `${shortDate(s)} – ${shortDate(e)}`;
+    sub = t('weekSub', { y: s.getFullYear(), n: 168 });
+  } else if (state.view === 'month') {
+    title = yearMonth(a);
+    sub = t('monthSub', { n: daysInMonth(a.getFullYear(), a.getMonth()) });
+  } else {
+    title = t('yearLabel', { y: a.getFullYear() });
+    sub = t('yearSub', { n: (a.getFullYear() % 4 === 0 && a.getFullYear() % 100 !== 0) || a.getFullYear() % 400 === 0 ? 366 : 365 });
+  }
+  setText('#periodTitle', title);
+  setText('#periodSub', sub);
+
+  const pct = total ? Math.round(passed / total * 100) : 0;
+  let extra = '';
+  if (state.view === 'day' && iso(a) === todayKey) {
+    const left = Math.max(0, 1440 - minutesNow);
+    extra = t('dayLeft', { h: Math.floor(left / 60), m: pad(Math.floor(left % 60)) });
+  } else if (state.view === 'week') {
+    extra = t('weekHours', { n: passed });
+  } else if (state.view === 'month') {
+    extra = t('monthDays', { p: passed, t: total });
+  } else {
+    extra = t('yearDays', { p: passed, t: total });
+  }
+  setHTML('#statLine',
+    `<span class="stat done">${t('elapsed', { pct })}</span>` +
+    `<span class="stat">${extra}</span>` +
+    `<span class="stat marked">${t('marked', { n: marked })}</span>`);
+
+  const dayPct = Math.min(100, Math.round(minutesNow / 1440 * 100));
+  setHTML('#heroProgress', `→ <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> ${esc(t('heroProgress', { pct: dayPct }))}`);
+  setHTML('#heroMarks', `→ <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg> ${esc(t('heroMarks', { n: state.marks.size }))}`);
+  $('#clearBtn').hidden = state.marks.size === 0;
+  setText('#clearBtn', t('clearMarks'));
+}
+
+let tickTimer = null;
+function scheduleTick() {
+  clearInterval(tickTimer);
+  tickTimer = null;
+  if (state.replay || state.doodle) return; // 回放/涂鸦期间不需要常规时间驱动
+  // 按月/年精度，一小格代表一整天，无需每秒刷新；日/周 5 秒配合 --fill 平滑过渡
+  const ms = (state.view === 'month' || state.view === 'year') ? 30000 : 5000;
+  tickTimer = setInterval(update, ms);
+}
+
+function setupGridTabStop() {
+  const cells = Array.from(gridHost.querySelectorAll('.cell[data-key]'));
+  cells.forEach((cell) => { cell.tabIndex = -1; });
+  const target = gridHost.querySelector('.cell[data-key].is-current') || cells[0] || null;
+  if (target) target.tabIndex = 0;
+  return target;
+}
+
+function gridNeighbor(cell, key, cells) {
+  const origin = cell.getBoundingClientRect();
+  const ox = origin.left + origin.width / 2;
+  const oy = origin.top + origin.height / 2;
+  let best = null;
+  let bestScore = Infinity;
+  for (const other of cells) {
+    if (other === cell) continue;
+    const r = other.getBoundingClientRect();
+    if (!r.width && !r.height) continue;
+    const dx = (r.left + r.width / 2) - ox;
+    const dy = (r.top + r.height / 2) - oy;
+    if (key === 'ArrowLeft' && dx >= -1) continue;
+    if (key === 'ArrowRight' && dx <= 1) continue;
+    if (key === 'ArrowUp' && dy >= -1) continue;
+    if (key === 'ArrowDown' && dy <= 1) continue;
+    let score;
+    if (key === 'ArrowLeft' || key === 'ArrowRight') {
+      if (Math.abs(dy) > Math.max(origin.height, r.height) * 0.65) continue;
+      score = Math.abs(dx) + Math.abs(dy) * 4;
+    } else {
+      if (Math.abs(dx) > Math.max(origin.width, r.width) * 0.65) continue;
+      score = Math.abs(dy) + Math.abs(dx) * 4;
+    }
+    if (score < bestScore) {
+      best = other;
+      bestScore = score;
+    }
+  }
+  return best;
+}
+
+function fitFocusDayGrid() {
+  const grid = gridHost.querySelector('.grid-day');
+  if (!grid) return;
+  grid.style.width = '';
+  if (state.view !== 'day' || !document.body.classList.contains('focus')) return;
+  const style = getComputedStyle(grid);
+  const columns = style.gridTemplateColumns.split(' ').length;
+  const rows = Math.ceil(grid.children.length / columns);
+  const colGap = parseFloat(style.columnGap) || 0;
+  const rowGap = parseFloat(style.rowGap) || colGap;
+  const extra = document.documentElement.scrollHeight - grid.getBoundingClientRect().height;
+  const available = window.innerHeight - extra - 2;
+  if (available <= 0) return;
+  const cell = (available - (rows - 1) * rowGap) / rows;
+  if (cell <= 0) return;
+  const minWidth = Math.min(columns * 18 + (columns - 1) * colGap, gridHost.clientWidth);
+  grid.style.width = `${Math.max(columns * cell + (columns - 1) * colGap, minWidth)}px`;
+}
+
+function render() {
+  const hadGridFocus = gridHost.contains(document.activeElement);
+  document.body.dataset.view = state.view;
+  try { localStorage.setItem(VIEW_KEY, state.view); } catch {}
+  document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.view === state.view)));
+  const builders = { day: buildDay, week: buildWeek, month: buildMonth, year: buildYear };
+  gridHost.innerHTML = builders[state.view]();
+  update();
+  setupGridTabStop();
+  if (hadGridFocus) {
+    const focusedCell = gridHost.querySelector('.cell[data-key][tabindex="0"]');
+    if (focusedCell) focusedCell.focus({ preventScroll: true });
+  }
+  scheduleTick();
+  fitFocusDayGrid();
+  if (!state.replay && !state.doodle) syncUrl();
+}
+
+/* ---------- URL 状态与分享 ---------- */
+function syncUrl() {
+  try {
+    const q = new URLSearchParams();
+    if (state.view !== 'day') q.set('view', state.view);
+    if (iso(state.anchor) !== iso(startOfDay(new Date()))) q.set('date', iso(state.anchor));
+    if (state.sharedLang) q.set('lang', state.lang);
+    if (state.sharedTheme) q.set('theme', state.theme);
+    if (state.focus) q.set('fit', '1');
+    const qs = q.toString();
+    history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+  } catch {}
+}
+function buildShareUrl() {
+  const q = new URLSearchParams();
+  q.set('view', state.view);
+  q.set('date', iso(state.anchor));
+  q.set('lang', state.lang);
+  q.set('theme', state.theme);
+  if (state.focus) q.set('fit', '1');
+  const base = (location.origin && location.origin !== 'null')
+    ? location.origin + location.pathname
+    : location.href.split('?')[0].split('#')[0];
+  return base + '?' + q.toString();
+}
+let shareLabelTimer = null;
+async function copyShareLink() {
+  const url = buildShareUrl();
+  let ok = false;
+  try { await navigator.clipboard.writeText(url); ok = true; } catch {}
+  if (!ok) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = url;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      ok = document.execCommand('copy');
+      ta.remove();
+    } catch {}
+  }
+  const label = $('#menuShare');
+  if (label) {
+    clearTimeout(shareLabelTimer);
+    label.textContent = ok ? t('copied') : t('shareFail');
+    shareLabelTimer = setTimeout(() => { label.textContent = t('playShare'); }, 1800);
+  }
+}
+
+/* ---------- 玩法一：时光回放 ---------- */
+const REPLAY_SPEEDS = [600, 3600, 14400]; // 相对真实时间的倍速：1 秒 = 10 分 / 1 小时 / 4 小时
+let replayTimer = null;
+function stopReplayTimer() {
+  clearInterval(replayTimer);
+  replayTimer = null;
+}
+function syncReplayUI() {
+  const r = state.replay;
+  $('#replayBar').classList.toggle('open', !!r);
+  document.body.classList.toggle('has-play-bar', !!r || !!state.doodle);
+  if (r) {
+    const mm = Math.floor(r.minutes);
+    $('#replayTime').textContent = `${pad(Math.floor(mm / 60))}:${pad(mm % 60)}`;
+    $('#replayRange').value = String(mm);
+    $('#replaySpeed').textContent = r.speed + '×';
+  }
+  refreshPlayLabels();
+  refreshFootHint();
+}
+function startReplayTimer() {
+  stopReplayTimer();
+  replayTimer = setInterval(() => {
+    if (!state.replay || !state.replay.playing) return stopReplayTimer();
+    // speed 倍速下，每真实分钟推进 speed 分钟模拟时间；200ms 一帧
+    state.replay.minutes = Math.min(1440, state.replay.minutes + state.replay.speed / 300);
+    if (state.replay.minutes >= 1440) {
+      state.replay.playing = false;
+      stopReplayTimer();
+    }
+    syncReplayUI();
+    update();
+  }, 200);
+}
+function openReplay() {
+  closePlayMenu();
+  exitDoodle(false);
+  tooltip.classList.remove('show');
+  state.view = 'day';
+  state.anchor = startOfDay(new Date());
+  state.replay = { minutes: 0, playing: true, speed: 3600 };
+  render();
+  syncReplayUI();
+  startReplayTimer();
+}
+function exitReplay() {
+  if (!state.replay) return;
+  state.replay = null;
+  stopReplayTimer();
+  syncReplayUI();
+  scheduleTick();
+  syncUrl();
+  update();
+}
+
+/* ---------- 玩法二：144 格像素涂鸦 ---------- */
+const DOODLE_PATTERNS = [
+  [ // 笑脸
+    '....aaaa....', '..aa....aa..', '.a........a.',
+    '.a.bb..bb.a.', '.a.bb..bb.a.', '.a........a.',
+    '.a........a.', '.a.bbbbbb.a.', '..ab....ba..',
+    '..aa....aa..', '....aaaa....', '............'
+  ],
+  [ // 爱心
+    '..aaa..aaa..', '.aabaaaaaaa.', '.abaaaaaaaa.',
+    '.aaaaaaaaaa.', '..aaaaaaaa..', '...aaaaaa...',
+    '....aaaa....', '.....aa.....', '............',
+    '............', '............', '............'
+  ],
+  [ // 小猫
+    '.aa......aa.', '.aaa....aaa.', '.aaaaaaaaaa.',
+    '.aaaaaaaaaa.', '.a.bb..bb.a.', '.a.bb..bb.a.',
+    '.aaaaaaaaaa.', '.a.bbbbbb.a.', '..aaaaaaaa..',
+    '...aaaaaa...', '............', '............'
+  ]
+];
+function syncDoodleUI() {
+  $('#doodleBar').classList.toggle('open', !!state.doodle);
+  document.body.classList.toggle('doodle-mode', !!state.doodle);
+  document.body.classList.toggle('has-play-bar', !!state.doodle || !!state.replay);
+  if (state.doodle) {
+    document.querySelectorAll('.doodle-swatch').forEach(b => {
+      b.classList.toggle('active', b.dataset.paint === state.doodle.brush);
+    });
+  }
+  refreshFootHint();
+}
+function openDoodle() {
+  closePlayMenu();
+  exitReplay();
+  tooltip.classList.remove('show');
+  state.view = 'day';
+  state.doodle = {
+    dateKey: iso(state.anchor),
+    brush: state.doodle ? state.doodle.brush : 'a',
+    patternIndex: 0
+  };
+  render();
+  syncDoodleUI();
+}
+function exitDoodle(shouldRender = true) {
+  if (!state.doodle) return;
+  state.doodle = null;
+  syncDoodleUI();
+  if (shouldRender) render();
+  else syncUrl();
+}
+function applyDoodlePattern() {
+  if (!state.doodle) return;
+  const idx = state.doodle.patternIndex % DOODLE_PATTERNS.length;
+  state.doodle.patternIndex = idx + 1;
+  state.doodles[state.doodle.dateKey] = DOODLE_PATTERNS[idx].join('').replace(/\./g, '0');
+  saveDoodles();
+  update();
+}
+
+/* ---------- 玩法三：导出年度海报 PNG（Canvas 零依赖） ---------- */
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+function exportPoster() {
+  const y = state.anchor.getFullYear();
+  const canvas = document.createElement('canvas');
+  canvas.width = 1600; canvas.height = 1120;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const css = getComputedStyle(document.body);
+  const cn = k => css.getPropertyValue(k).trim();
+  const passBg = cn('--pass-bg'), passInk = cn('--pass-ink');
+  const markBg = cn('--mark-bg'), markSolid = cn('--mark-solid'), markInk = cn('--mark-ink');
+  const ink = cn('--ink'), muted = cn('--muted'), paper = cn('--paper');
+  const plain = s => s.replace(/<[^>]*>/g, '');
+  // 与页面保持同一字体栈，避免韩/泰/西里尔/越南语在导出图上回退到缺字字体
+  const font = (weight, size) => `${weight} ${size}px -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", "Thonburi", "Noto Sans Thai", "Segoe UI", system-ui, sans-serif`;
+
+  const now = new Date();
+  const today = startOfDay(now);
+  const todayKey = iso(today);
+  const dayFraction = (now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60) / 1440;
+  const daysInYear = (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0 ? 366 : 365;
+  const elapsedDays = todayKey < `${y}-01-01` ? 0
+    : todayKey > `${y}-12-31` ? daysInYear
+    : Math.max(0, Math.round((Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) - Date.UTC(y, 0, 1)) / 86400000)) + dayFraction;
+  const pct = Math.min(100, Math.round(elapsedDays / daysInYear * 100));
+
+  // 纸感背景 + 点阵
+  ctx.fillStyle = paper || '#f1f1f1';
+  ctx.fillRect(0, 0, 1600, 1120);
+  ctx.fillStyle = 'rgba(0,0,0,.055)';
+  for (let x = 12; x < 1600; x += 20) {
+    for (let yy = 12; yy < 1120; yy += 20) ctx.fillRect(x, yy, 1.5, 1.5);
+  }
+  // 主卡片
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,.10)'; ctx.shadowBlur = 44; ctx.shadowOffsetY = 16;
+  ctx.fillStyle = '#fff';
+  roundRect(ctx, 70, 70, 1460, 980, 36); ctx.fill();
+  ctx.restore();
+
+  // 标题与统计
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = ink; ctx.font = font(900, 92);
+  ctx.fillText(String(y), 125, 206);
+  ctx.fillStyle = muted; ctx.font = font(800, 24);
+  ctx.fillText(t('posterTitle', { y }), 130, 254, 960);
+  ctx.textAlign = 'right';
+  ctx.fillStyle = passInk; ctx.font = font(800, 24);
+  ctx.fillText(plain(t('elapsed', { pct })), 1475, 195, 420);
+  ctx.fillStyle = markInk;
+  const yearMarks = [...state.markedDays].filter(k => k.startsWith(`${y}-`)).length;
+  ctx.fillText(plain(t('marked', { n: yearMarks })), 1475, 236, 420);
+  ctx.textAlign = 'left';
+
+  // 12 × 31 网格
+  const labelW = 82, cell = 34, gap = 7, x0 = 70 + 55 + labelW, y0 = 330;
+  ctx.font = font(800, 16);
+  for (let m = 0; m < 12; m++) {
+    const rowY = y0 + m * (cell + gap);
+    ctx.fillStyle = ink; ctx.textAlign = 'right';
+    ctx.fillText(fmt(new Date(y, m, 1), { month: 'short' }), x0 - 16, rowY + cell / 2 + 6);
+    const max = daysInMonth(y, m);
+    for (let d = 1; d <= 31; d++) {
+      const xx = x0 + (d - 1) * (cell + gap);
+      roundRect(ctx, xx, rowY, cell, cell, 8);
+      if (d > max) {
+        ctx.strokeStyle = 'rgba(0,0,0,.05)'; ctx.lineWidth = 1; ctx.stroke();
+        continue;
+      }
+      const dk = `${y}-${pad(m + 1)}-${pad(d)}`;
+      const marked = state.markedDays.has(dk);
+      ctx.fillStyle = marked ? markBg : '#fff'; ctx.fill();
+      ctx.strokeStyle = marked ? markSolid : '#dcdcdc'; ctx.lineWidth = 1.5; ctx.stroke();
+      const ratio = dk < todayKey ? 1 : (dk === todayKey && y === now.getFullYear() ? dayFraction : 0);
+      if (ratio > 0) {
+        ctx.save();
+        roundRect(ctx, xx, rowY, cell, cell, 8); ctx.clip();
+        ctx.fillStyle = passBg;
+        ctx.fillRect(xx, rowY, cell * ratio, cell);
+        ctx.restore();
+      }
+    }
+  }
+  ctx.textAlign = 'left';
+  ctx.fillStyle = muted; ctx.font = font(600, 18);
+
+  const link = document.createElement('a');
+  link.download = `sakishum-time-blocks-${y}.png`;
+  if (canvas.toBlob) {
+    canvas.toBlob(blob => {
+      if (!blob) return;
+      const url = URL.createObjectURL(blob);
+      link.href = url; link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    }, 'image/png');
+  } else {
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  }
+}
+
+function shift(dir) {
+  exitReplay();
+  exitDoodle();
+  if (state.view === 'day') state.anchor = addDays(state.anchor, dir);
+  else if (state.view === 'week') state.anchor = addDays(state.anchor, dir * 7);
+  else if (state.view === 'month') state.anchor = addMonths(state.anchor, dir);
+  else state.anchor = addYears(state.anchor, dir);
+  render();
+}
+
+function closeLanguageMenu(returnFocus) {
+  const menu = $('#langMenu');
+  const button = $('#langButton');
+  const wasOpen = !menu.hidden;
+  menu.hidden = true;
+  button.setAttribute('aria-expanded', 'false');
+  if (returnFocus && wasOpen) button.focus();
+}
+
+function openLanguageMenu(focusTarget) {
+  const menu = $('#langMenu');
+  const options = Array.from(menu.querySelectorAll('.lang-option'));
+  if (!options.length) return;
+  menu.hidden = false;
+  $('#langButton').setAttribute('aria-expanded', 'true');
+  let target = options.find(option => option.getAttribute('aria-selected') === 'true') || options[0];
+  if (focusTarget === 'first') target = options[0];
+  if (focusTarget === 'last') target = options[options.length - 1];
+  target.focus();
+}
+
+function selectLanguage(code) {
+  if (!LANGS[code]) return;
+  state.lang = code;
+  try { localStorage.setItem(LANG_KEY, state.lang); } catch {}
+  tooltip.classList.remove('show');
+  closeLanguageMenu(false);
+  applyI18n();
+  render();
+  $('#langButton').focus();
+}
+
+function setupLanguagePicker() {
+  const button = $('#langButton');
+  const menu = $('#langMenu');
+  menu.innerHTML = LANG_ORDER.map(code => (
+    `<li class="lang-option" role="option" data-lang="${code}" aria-selected="${code === state.lang}" tabindex="-1">` +
+    `<span class="lang-check" aria-hidden="true">✓</span><span>${esc(LANGS[code].native)}</span></li>`
+  )).join('');
+
+  button.addEventListener('click', () => {
+    if (menu.hidden) openLanguageMenu();
+    else closeLanguageMenu();
+  });
+  button.addEventListener('keydown', event => {
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    event.preventDefault();
+    event.stopPropagation();
+    openLanguageMenu(event.key === 'ArrowUp' ? 'last' : undefined);
+  });
+  menu.addEventListener('click', event => {
+    const option = event.target.closest('.lang-option');
+    if (option) selectLanguage(option.dataset.lang);
+  });
+  menu.addEventListener('keydown', event => {
+    const options = Array.from(menu.querySelectorAll('.lang-option'));
+    const index = options.indexOf(document.activeElement);
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      event.stopPropagation();
+      if (!options.length) return;
+      const step = event.key === 'ArrowDown' ? 1 : -1;
+      options[(index + step + options.length) % options.length].focus();
+    } else if (event.key === 'Home' || event.key === 'End') {
+      event.preventDefault();
+      event.stopPropagation();
+      if (options.length) options[event.key === 'Home' ? 0 : options.length - 1].focus();
+    } else if (event.key === 'Enter' || event.key === ' ' || event.key === 'Spacebar') {
+      event.preventDefault();
+      event.stopPropagation();
+      if (options[index]) selectLanguage(options[index].dataset.lang);
+    } else if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      closeLanguageMenu(true);
+    }
+  });
+
+  document.addEventListener('click', event => {
+    if (!menu.hidden && event.target.closest && !event.target.closest('.lang-picker')) {
+      closeLanguageMenu();
+    }
+  });
+  document.addEventListener('focusin', event => {
+    if (!menu.hidden && event.target.closest && !event.target.closest('.lang-picker')) {
+      closeLanguageMenu();
+    }
+  });
+}
+
+/* ---------- 事件 ---------- */
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => { exitDoodle(); state.view = btn.dataset.view; render(); });
+});
+$('#prevBtn').addEventListener('click', () => shift(-1));
+$('#nextBtn').addEventListener('click', () => shift(1));
+$('#todayBtn').addEventListener('click', () => { exitReplay(); exitDoodle(); state.anchor = startOfDay(new Date()); render(); });
+$('#brandHome').addEventListener('click', e => { e.preventDefault(); exitReplay(); exitDoodle(); state.anchor = startOfDay(new Date()); state.view = 'day'; render(); });
+document.querySelectorAll('[data-theme-set]').forEach(b => b.addEventListener('click', () => applyTheme(b.dataset.themeSet)));
+setupLanguagePicker();
+$('#clearBtn').addEventListener('click', () => {
+  state.marks.clear();
+  state.markedDays = computeMarkedDays();
+  saveMarks();
+  update();
+});
+
+$('#focusBtn').addEventListener('click', () => {
+  setFocus(!state.focus);
+});
+let fitFrame = 0;
+window.addEventListener('resize', () => {
+  if (!document.body.classList.contains('focus') || state.view !== 'day') return;
+  cancelAnimationFrame(fitFrame);
+  fitFrame = requestAnimationFrame(fitFocusDayGrid);
+});
+
+/* ---------- 玩法入口与回放事件 ---------- */
+function closePlayMenu() {
+  $('#playMenu').classList.remove('open');
+  $('#playBtn').setAttribute('aria-expanded', 'false');
+}
+$('#playBtn').addEventListener('click', e => {
+  e.stopPropagation();
+  const open = $('#playMenu').classList.toggle('open');
+  $('#playBtn').setAttribute('aria-expanded', String(open));
+});
+document.addEventListener('click', e => {
+  if (!(e.target.closest && e.target.closest('#playMenu, #playBtn'))) closePlayMenu();
+});
+document.querySelectorAll('[data-play]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const action = btn.dataset.play;
+    if (action === 'replay') openReplay();
+    else if (action === 'doodle') openDoodle();
+    else if (action === 'export') { closePlayMenu(); exportPoster(); }
+    else if (action === 'share') copyShareLink();
+  });
+});
+$('#replayToggle').addEventListener('click', () => {
+  if (!state.replay) return;
+  if (!state.replay.playing && state.replay.minutes >= 1440) state.replay.minutes = 0;
+  state.replay.playing = !state.replay.playing;
+  if (state.replay.playing) startReplayTimer(); else stopReplayTimer();
+  syncReplayUI();
+  update();
+});
+$('#replayRange').addEventListener('input', e => {
+  if (!state.replay) return;
+  state.replay.minutes = Number(e.target.value);
+  state.replay.playing = false;
+  stopReplayTimer();
+  syncReplayUI();
+  update();
+});
+$('#replaySpeed').addEventListener('click', () => {
+  if (!state.replay) return;
+  const i = REPLAY_SPEEDS.indexOf(state.replay.speed);
+  state.replay.speed = REPLAY_SPEEDS[(i + 1) % REPLAY_SPEEDS.length];
+  syncReplayUI();
+});
+$('#replayExit').addEventListener('click', exitReplay);
+
+/* ---------- 涂鸦事件 ---------- */
+document.querySelectorAll('.doodle-swatch').forEach(b => {
+  b.addEventListener('click', () => {
+    if (!state.doodle) return;
+    state.doodle.brush = b.dataset.paint;
+    syncDoodleUI();
+  });
+});
+$('#doodlePattern').addEventListener('click', applyDoodlePattern);
+$('#doodleClear').addEventListener('click', () => {
+  if (!state.doodle) return;
+  delete state.doodles[state.doodle.dateKey];
+  saveDoodles();
+  update();
+});
+$('#doodleExit').addEventListener('click', () => exitDoodle());
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeLanguageMenu(true); closePlayMenu(); exitReplay(); exitDoodle(); }
+});
+
+gridHost.addEventListener('click', e => {
+  // 年视图：点月份标签下钻到该月
+  const monthBtn = e.target.closest('.year-month[data-month]');
+  if (monthBtn) {
+    state.anchor = new Date(state.anchor.getFullYear(), Number(monthBtn.dataset.month), 1);
+    state.view = 'month';
+    render();
+    return;
+  }
+  const jump = e.target.closest('.day-jump');
+  if (jump) {
+    const d = jump.closest('.cell').dataset.date.split('-').map(Number);
+    state.anchor = new Date(d[0], d[1] - 1, d[2]);
+    state.view = 'day';
+    render();
+    return;
+  }
+  const cell = e.target.closest('.cell[data-key]');
+  if (!cell) return;
+  if (state.doodle && state.view === 'day') {
+    const i = Number(cell.dataset.slot);
+    const key = iso(state.anchor);
+    const pixels = (state.doodles[key] || '0'.repeat(144)).split('');
+    const brush = state.doodle.brush;
+    pixels[i] = pixels[i] === brush ? '0' : brush;
+    state.doodles[key] = pixels.join('');
+    saveDoodles();
+    update();
+    return;
+  }
+  const key = cell.dataset.key;
+  if (state.marks.has(key)) state.marks.delete(key);
+  else state.marks.add(key);
+  state.markedDays = computeMarkedDays();
+  saveMarks();
+  update();
+});
+
+// 年视图双击任意一天 → 进入该月（两次单击标记互抵，不改变标记状态）
+gridHost.addEventListener('dblclick', e => {
+  if (state.view !== 'year') return;
+  const cell = e.target.closest('.cell[data-date]');
+  if (!cell) return;
+  const [y, m, d] = cell.dataset.date.split('-').map(Number);
+  state.anchor = new Date(y, m - 1, d);
+  state.view = 'month';
+  render();
+});
+
+gridHost.addEventListener('focusin', e => {
+  const cell = e.target.closest ? e.target.closest('.cell[data-key]') : null;
+  if (!cell) return;
+  gridHost.querySelectorAll('.cell[data-key]').forEach(item => {
+    item.tabIndex = item === cell ? 0 : -1;
+  });
+});
+
+gridHost.addEventListener('keydown', e => {
+  const cell = e.target.closest ? e.target.closest('.cell[data-key]') : null;
+  if (!cell) return;
+  if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+    e.preventDefault();
+    e.stopPropagation();
+    cell.click();
+    return;
+  }
+  if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) return;
+  e.preventDefault();
+  e.stopPropagation();
+  const cells = Array.from(gridHost.querySelectorAll('.cell[data-key]'));
+  let next = null;
+  if (e.key === 'Home') next = cells[0];
+  else if (e.key === 'End') next = cells[cells.length - 1];
+  else next = gridNeighbor(cell, e.key, cells);
+  if (!next) return;
+  cells.forEach(item => { item.tabIndex = item === next ? 0 : -1; });
+  next.focus();
+});
+
+gridHost.addEventListener('mousemove', e => {
+  const cell = e.target.closest('.cell[data-key]');
+  if (!cell) { tooltip.classList.remove('show'); return; }
+  const dateKey = cell.dataset.date;
+  const marked = (state.view === 'month' || state.view === 'year')
+    ? state.markedDays.has(dateKey)
+    : (state.marks.has(cell.dataset.key) || state.marks.has('day:' + dateKey));
+  tooltip.textContent = cell.dataset.tip + (marked ? t('markedTip') : '');
+  tooltip.classList.add('show');
+  // 长语种提示更宽，夹在视口内避免靠近边缘时被裁切
+  const half = (tooltip.offsetWidth || 0) / 2;
+  const clampedX = Math.max(half + 8, Math.min(e.clientX, window.innerWidth - half - 8));
+  tooltip.style.left = clampedX + 'px';
+  tooltip.style.top = e.clientY - 6 + 'px';
+});
+gridHost.addEventListener('mouseleave', () => tooltip.classList.remove('show'));
+
+document.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey) {
+    if (e.key.toLowerCase() === 'e') { e.preventDefault(); $('#focusBtn').click(); }
+    return;
+  }
+  if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+  if (!$('#langMenu').hidden) return;
+  const views = ['day', 'week', 'month', 'year'];
+  if (['1', '2', '3', '4'].includes(e.key)) {
+    exitDoodle();
+    state.view = views[Number(e.key) - 1];
+    render();
+  } else if (e.key === 'ArrowLeft') shift(-1);
+  else if (e.key === 'ArrowRight') shift(1);
+});
+
+applyTheme(state.theme);
+applyI18n();
+setFocus(state.focus);
+render();
+</script>
+</body>
+</html>
