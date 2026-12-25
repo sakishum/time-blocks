@@ -1463,9 +1463,10 @@ const LANGS = {
     legendPassed: 'Decorrido', legendMarked: 'Minhas marcações', legendToday: 'Agora / Hoje',
     footHint: 'Clique ou use as setas para escolher um bloco; Enter para marcar · Atalhos 1–4', clearMarks: 'Limpar marcações',
     dayJump: '→ Ver dia', weekCorner: 'Hora / Dia', yearCorner: 'Mês / Dia'
-  }
+  },
+  'fr': {"native": "Français", "title": "Blocs de temps · Time Blocks", "desc": "Visualisez le temps en blocs : 144 par jour, 168 par semaine, et un par jour dans le mois ou l'année.", "brandTag": "BLOCS DE TEMPS", "heroTitle": "Voyez votre temps,\nbloc par bloc.", "heroDesc": "144 blocs dans une journée, 168 dans une semaine ; pour un mois ou une année, chaque bloc représente un jour.\nRegardez-les se remplir — et voyez ce qu'il reste.", "heroProgress": "{pct}% de la journée écoulée", "heroMarks": "{n} marqués", "tabDay": "Jour", "tabWeek": "Semaine", "tabMonth": "Mois", "tabYear": "Année", "today": "Aujourd'hui", "prev": "Précédent", "next": "Suivant", "focus": "Un écran / concentration", "fullScreen": "Plein écran", "exitFullScreen": "Quitter le plein écran", "about": "À propos", "themeMint": "Thème menthe", "themePeach": "Thème pêche", "language": "Changer de langue", "tablist": "Période", "daySub": "{n} blocs · 10 minutes chacun", "weekSub": "{y} · {n} blocs · 1 heure chacun", "monthSub": "{n} blocs · 1 jour chacun", "yearSub": "{n} blocs · 1 jour chacun", "yearLabel": "{y}", "elapsed": "<b>{pct}%</b> écoulé", "dayLeft": "<b>{h} h {m} min</b> restantes", "weekHours": "Écoulé <b>{n} / 168 heures</b>", "monthDays": "Ce mois <b>{p} / {t} jours</b>", "yearDays": "Cette année <b>{p} / {t} jours</b>", "marked": "<b>{n}</b> marqués", "minutes10": "10 minutes", "markedTip": " · marqué", "dayMarked": "Marqué", "viewDay": "Une journée en 144 blocs de 10 minutes", "viewWeek": "Une semaine en 168 blocs d'une heure", "viewMonth": "Un mois, un bloc par jour", "viewYear": "Une année, un bloc par jour", "legendPassed": "Écoulé", "legendMarked": "Mes marques", "legendToday": "Maintenant / Aujourd'hui", "footHint": "Cliquez ou utilisez les flèches pour choisir un bloc ; Entrée le marque · Raccourcis 1–4", "clearMarks": "Effacer les marques", "dayJump": "→ Voir le jour", "weekCorner": "Heure / Jour", "yearCorner": "Mois / Jour"}
 };
-const LANG_ORDER = ['zh-CN', 'zh-TW', 'en', 'ja', 'ko', 'vi', 'th', 'ru', 'de', 'es', 'pt-BR'];
+const LANG_ORDER = ['zh-CN', 'zh-TW', 'en', 'ja', 'ko', 'vi', 'th', 'ru', 'de', 'es', 'fr', 'pt-BR'];
 
 /* 彩蛋玩法词条，独立分组以免打乱主词库 */
 const PLAY_I18N = {
@@ -1479,7 +1480,8 @@ const PLAY_I18N = {
   'ru': { playMenu:'Ещё интересное', playReplay:'Повтор времени', playDoodle:'Пиксельный рисунок', playExport:'Экспорт постера года', replayHint:'Перетащите ползунок и посмотрите, как заполняется день', doodleHint:'Нажимайте на квадраты для смены цвета — рисунок сохраняется', replayPlay:'Воспроизвести', replayPause:'Пауза', replayExit:'Выйти из повтора', replaySpeed:'Скорость', replayTime:'Время повтора', doodlePattern:'Другой узор', doodleClear:'Очистить холст', doodleExit:'Выйти из рисования', doodlePaint:'Кисть', doodleEraser:'Ластик', posterTitle:'Мой {y} год, квадрат за квадратом' },
   'de': { playMenu:'Mehr Spaß', playReplay:'Zeit-Replay', playDoodle:'Pixel-Kritzeln', playExport:'Jahresplakat exportieren', replayHint:'Ziehen Sie die Zeitleiste und sehen Sie, wie sich ein Tag füllt', doodleHint:'Klicken Sie auf Blöcke zum Wechseln der Farbe — das Bild wird gespeichert', replayPlay:'Abspielen', replayPause:'Pause', replayExit:'Replay beenden', replaySpeed:'Geschwindigkeit', replayTime:'Replay-Zeit', doodlePattern:'Neues Muster', doodleClear:'Leinwand leeren', doodleExit:'Kritzeln beenden', doodlePaint:'Pinsel', doodleEraser:'Radiergummi', posterTitle:'Mein {y}, Block für Block' },
   'es': { playMenu:'Más diversión', playReplay:'Repaso del tiempo', playDoodle:'Dibujo de píxeles', playExport:'Exportar póster del año', replayHint:'Arrastra la línea de tiempo para ver cómo se llena un día', doodleHint:'Haz clic en los bloques para cambiar de color — el dibujo se guarda', replayPlay:'Reproducir', replayPause:'Pausar', replayExit:'Salir del repaso', replaySpeed:'Velocidad', replayTime:'Hora del repaso', doodlePattern:'Otro patrón', doodleClear:'Borrar lienzo', doodleExit:'Salir del dibujo', doodlePaint:'Pincel', doodleEraser:'Borrador', posterTitle:'Mi {y}, bloque a bloque' },
-  'pt-BR': { playMenu:'Mais diversão', playReplay:'Replay do tempo', playDoodle:'Desenho em pixels', playExport:'Exportar pôster do ano', replayHint:'Arraste a linha do tempo para ver um dia se preencher', doodleHint:'Clique nos blocos para trocar a cor — o desenho é salvo', replayPlay:'Reproduzir', replayPause:'Pausar', replayExit:'Sair do replay', replaySpeed:'Velocidade', replayTime:'Horário do replay', doodlePattern:'Outro padrão', doodleClear:'Limpar tela', doodleExit:'Sair do desenho', doodlePaint:'Pincel', doodleEraser:'Borracha', posterTitle:'Meu {y}, bloco a bloco' }
+  'pt-BR': { playMenu:'Mais diversão', playReplay:'Replay do tempo', playDoodle:'Desenho em pixels', playExport:'Exportar pôster do ano', replayHint:'Arraste a linha do tempo para ver um dia se preencher', doodleHint:'Clique nos blocos para trocar a cor — o desenho é salvo', replayPlay:'Reproduzir', replayPause:'Pausar', replayExit:'Sair do replay', replaySpeed:'Velocidade', replayTime:'Horário do replay', doodlePattern:'Outro padrão', doodleClear:'Limpar tela', doodleExit:'Sair do desenho', doodlePaint:'Pincel', doodleEraser:'Borracha', posterTitle:'Meu {y}, bloco a bloco' },
+  'fr': {"playMenu": "Plus de fonctions", "playReplay": "Replay du temps", "playDoodle": "Gribouillis en pixels", "playExport": "Exporter l'affiche annuelle", "replayHint": "Faites glisser la chronologie pour regarder une journée se remplir", "doodleHint": "Cliquez sur les blocs pour changer de couleur — votre dessin est enregistré", "replayPlay": "Lire", "replayPause": "Pause", "replayExit": "Quitter le replay", "replaySpeed": "Vitesse de lecture", "replayTime": "Temps de lecture", "doodlePattern": "Motif suivant", "doodleClear": "Effacer le canevas", "doodleExit": "Quitter le gribouillage", "doodlePaint": "Pinceau", "doodleEraser": "Gomme", "posterTitle": "Mon {y}, bloc par bloc"}
 };
 for (const code of LANG_ORDER) Object.assign(LANGS[code], PLAY_I18N[code] || PLAY_I18N.en);
 
@@ -1494,7 +1496,8 @@ const SHARE_I18N = {
   'ru': { playShare:'Скопировать ссылку', copied:'Ссылка скопирована', shareFail:'Не удалось скопировать — скопируйте из адресной строки' },
   'de': { playShare:'Freigabelink kopieren', copied:'Link kopiert', shareFail:'Kopieren fehlgeschlagen — bitte aus der Adresszeile kopieren' },
   'es': { playShare:'Copiar enlace', copied:'Enlace copiado', shareFail:'No se pudo copiar — copia desde la barra de direcciones' },
-  'pt-BR': { playShare:'Copiar link', copied:'Link copiado', shareFail:'Falha ao copiar — copie pela barra de endereço' }
+  'pt-BR': { playShare:'Copiar link', copied:'Link copiado', shareFail:'Falha ao copiar — copie pela barra de endereço' },
+  'fr': {"playShare": "Copier le lien de partage", "copied": "Lien copié", "shareFail": "Échec de la copie — utilisez la barre d'adresse"}
 };
 for (const code of LANG_ORDER) Object.assign(LANGS[code], SHARE_I18N[code] || SHARE_I18N.en);
 
@@ -1509,7 +1512,8 @@ const HOME_I18N = {
   'ru': { homeToday:'Вернуться к сегодняшнему дню' },
   'de': { homeToday:'Zurück zu heute' },
   'es': { homeToday:'Volver a hoy' },
-  'pt-BR': { homeToday:'Voltar para hoje' }
+  'pt-BR': { homeToday:'Voltar para hoje' },
+  'fr': {"homeToday": "Revenir à aujourd'hui"}
 };
 for (const code of LANG_ORDER) Object.assign(LANGS[code], HOME_I18N[code] || HOME_I18N.en);
 
@@ -1524,7 +1528,8 @@ const LOCAL_DATA_I18N = {
   'ru': 'Отметки, рисунки, вид, язык, тема и настройка одного экрана хранятся только в этом браузере и не отправляются на сервер.',
   'de': 'Markierungen, Kritzeleien, Ansicht, Sprache, Design und Ein-Bildschirm-Einstellung werden nur in diesem Browser gespeichert und nicht auf einen Server hochgeladen.',
   'es': 'Las marcas, los dibujos, la vista, el idioma, el tema y las preferencias de una sola pantalla se guardan solo en este navegador y no se suben a ningún servidor.',
-  'pt-BR': 'As marcações, os desenhos, a visualização, o idioma, o tema e as preferências de uma tela ficam salvos apenas neste navegador e não são enviados a nenhum servidor.'
+  'pt-BR': 'As marcações, os desenhos, a visualização, o idioma, o tema e as preferências de uma tela ficam salvos apenas neste navegador e não são enviados a nenhum servidor.',
+  'fr': "Les marques, gribouillis, vue, langue, thème et préférences du mode « un écran » sont enregistrés uniquement dans ce navigateur et ne sont jamais envoyés à un serveur."
 };
 for (const code of LANG_ORDER) LANGS[code].localDataNote = LOCAL_DATA_I18N[code] || LOCAL_DATA_I18N.en;
 
@@ -1539,7 +1544,8 @@ const MODE_I18N = {
   'ru': { modeLabel: 'Тёмная тема', modeToDark: 'Переключить на тёмную тему', modeToLight: 'Переключить на светлую тему' },
   'de': { modeLabel: 'Dunkler Modus', modeToDark: 'Zum dunklen Modus wechseln', modeToLight: 'Zum hellen Modus wechseln' },
   'es': { modeLabel: 'Modo oscuro', modeToDark: 'Cambiar al modo oscuro', modeToLight: 'Cambiar al modo claro' },
-  'pt-BR': { modeLabel: 'Modo escuro', modeToDark: 'Mudar para o modo escuro', modeToLight: 'Mudar para o modo claro' }
+  'pt-BR': { modeLabel: 'Modo escuro', modeToDark: 'Mudar para o modo escuro', modeToLight: 'Mudar para o modo claro' },
+  'fr': {"modeLabel": "Mode sombre", "modeToDark": "Passer en mode sombre", "modeToLight": "Passer en mode clair"}
 };
 for (const code of LANG_ORDER) Object.assign(LANGS[code], MODE_I18N[code] || MODE_I18N.en);
 
@@ -1561,6 +1567,7 @@ function detectLang() {
     if (tag.startsWith('ru')) return 'ru';
     if (tag.startsWith('de')) return 'de';
     if (tag.startsWith('es')) return 'es';
+    if (tag.startsWith('fr')) return 'fr';
     if (tag.startsWith('pt')) return 'pt-BR';
     if (tag.startsWith('en')) return 'en';
   }
@@ -1792,7 +1799,7 @@ function applyI18n() {
   document.querySelectorAll('meta[property="og:description"], meta[name="twitter:description"]').forEach(el => { el.content = descText; });
   const ogLocales = {
     'zh-CN': 'zh_CN', 'zh-TW': 'zh_TW', 'en': 'en_US', 'ja': 'ja_JP', 'ko': 'ko_KR',
-    'vi': 'vi_VN', 'th': 'th_TH', 'ru': 'ru_RU', 'de': 'de_DE', 'es': 'es_ES', 'pt-BR': 'pt_BR'
+    'vi': 'vi_VN', 'th': 'th_TH', 'ru': 'ru_RU', 'de': 'de_DE', 'es': 'es_ES', 'fr': 'fr_FR', 'pt-BR': 'pt_BR'
   };
   const ogLocale = $('meta[property="og:locale"]');
   if (ogLocale) ogLocale.content = ogLocales[state.lang] || 'en_US';
