@@ -851,7 +851,7 @@ body.focus[data-view="day"] .grid-day {
       </div>
       <button class="icon-btn" id="focusBtn" title="一屏 / 专注 (Cmd/Ctrl + E)" aria-label="一屏 / 专注" aria-pressed="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3m13-5v3a2 2 0 0 1-2 2h-3"/></svg>
-        <span id="focusBtnLabel">一屏 / 专注</span>
+        <span id="focusBtnLabel">一屏</span>
       </button>
     </div>
   </header>
@@ -1634,7 +1634,7 @@ function applyI18n() {
   $('#nextBtn').setAttribute('aria-label', t('next'));
   $('#focusBtn').title = t('focus') + ' (Cmd/Ctrl + E)';
   $('#focusBtn').setAttribute('aria-label', t('focus'));
-  $('#focusBtnLabel').textContent = t('focus');
+  $('#focusBtnLabel').textContent = t('focus').split(' / ')[0];
   $('#aboutLink').textContent = t('about');
   syncFullscreenUI();
   $('#themeGroup').setAttribute('aria-label', t('themeMint') + ' / ' + t('themePeach'));
