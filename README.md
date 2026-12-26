@@ -1,5 +1,7 @@
 # 方块时间 · Time Blocks
 
+[![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](https://github.com/the-shop/mitnc/blob/v1.1/LICENSE)
+
 把时间画成方块：一天 144 格、一周 168 格、一月与一年，一格一天。
 
 一个本地优先、零依赖的视觉时间工具。全部界面与逻辑都在一个 `index.html` 里，没有构建步骤、后端、分析脚本或外部资源请求。
@@ -55,12 +57,16 @@ python3 -m http.server 8000
 | `about.html` | 12 种语言的使用说明，页脚与首页一致 |
 | `images/time-blocks/time-blocks-og.png` | 1200×630 分享预览图 |
 | `favicon.ico`、`favicon.svg`、`apple-touch-icon.png` | 方块时钟 favicon（16 / 32 / 48 / 180px） |
-| `LICENSE.md` | 本仓库原创内容的版权说明 |
+| `LICENSE.md` | MITNC-1.1 许可全文 |
 
 ## 数据与隐私
 
 标记、涂鸦、视图、语言、主题和一屏偏好只保存在当前浏览器的 `localStorage`。页面不上传这些数据，也没有后端接口。时间计算以当前设备和浏览器时区为准。
 
-## 版权
+## 许可
 
-除另有说明外，本仓库的原创代码、文案和视觉设计版权归 Saki Shum 所有，详见 [LICENSE.md](LICENSE.md) 与[使用条款](https://sakishum.com/tools/time-blocks/terms.html)。
+本项目采用 [MIT + No Capture License (MITNC-1.1)](LICENSE.md)，SPDX 标识为 `LicenseRef-MITNC-1.1`。
+
+它基于 MIT 的宽松条款，允许使用、复制、修改、合并、发布、分发、再许可和销售；许可证第 2 节排除特定 AI 捕获主体和用途。**MITNC 的 NC 是 No Capture，不是 NonCommercial**：一般商业使用仍被允许。完整条款和权利保留以 [LICENSE.md](LICENSE.md) 为准。
+
+MITNC 是 source-available 许可，不是 OSI 认可的开源许可证。许可证原文与说明：<https://github.com/the-shop/mitnc>。站点[使用条款](https://sakishum.com/tools/time-blocks/terms.html)已同步该许可。
