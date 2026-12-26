@@ -68,8 +68,6 @@ Marks, doodles, view, language, theme, light/dark mode, and one-screen preferenc
 
 ## License
 
-This project is licensed under the [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE.md), SPDX identifier `LicenseRef-MITNC-1.0`.
+[MIT + NO CLAUDE License (MITNC-1.0)](LICENSE.md) · SPDX: `LicenseRef-MITNC-1.0`
 
-On top of the MIT license, it excludes Anthropic, PBC and its Affiliates from the license grant, including Claude, Claude Code, ClaudeBot, and their products, services, and crawlers. Any copy, redistribution, sublicense, or derivative work must retain Section 2 (NO CLAUDE EXCLUSION). The complete terms are in [LICENSE.md](LICENSE.md).
-
-MITNC is not an OSI-approved open-source license. License text and background: <https://github.com/the-shop/mitnc>. The site [terms of use](https://sakishum.com/tools/time-blocks/terms.html) have been updated to match.
+MITNC is a modified MIT license that excludes Anthropic and its affiliates. See [LICENSE.md](LICENSE.md) for the full terms. It is not an OSI-approved open-source license.

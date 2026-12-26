@@ -68,8 +68,6 @@ python3 -m http.server 8000
 
 ## 许可
 
-本项目采用 [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE.md)，SPDX 标识为 `LicenseRef-MITNC-1.0`。
+[MIT + NO CLAUDE License（MITNC-1.0）](LICENSE.md) · SPDX：`LicenseRef-MITNC-1.0`
 
-它在 MIT 许可的基础上，把 Anthropic, PBC 及其关联方排除在授权范围之外，包括 Claude、Claude Code、ClaudeBot 等产品、服务和爬虫。任何副本、再分发、再许可或衍生作品都必须继续保留第 2 节（NO CLAUDE EXCLUSION）的排除条款。完整条款以 [LICENSE.md](LICENSE.md) 为准。
-
-MITNC 不是 OSI 认可的开源许可证。许可证原文与说明：<https://github.com/the-shop/mitnc>。站点[使用条款](https://sakishum.com/tools/time-blocks/terms.html)已同步该许可。
+MITNC 是在 MIT 基础上排除 Anthropic 及其关联方的许可，完整条款见 [LICENSE.md](LICENSE.md)。它不是 OSI 认可的开源许可证。
