@@ -13,7 +13,7 @@ A local-first, zero-dependency visual time tool. All interface and logic live in
 - Terms of use: <https://sakishum.com/tools/time-blocks/terms.html>
 - GitHub: <https://github.com/sakishum/time-blocks>
 
-![Time Blocks social preview](https://sakishum.com/images/time-blocks/time-blocks-og.png)
+![Time Blocks social preview](https://sakishum.com/images/time-blocks/time-blocks-og.webp)
 
 ## Features
 
@@ -57,7 +57,8 @@ You can also double-click `index.html` directly. A local HTTP server is recommen
 | `index.html` | The whole app: HTML / CSS / JS are inline |
 | `terms.html` | Terms of use in Chinese and English; footer matches the homepage |
 | `about.html` | Help in 12 languages; footer matches the homepage |
-| `images/time-blocks/time-blocks-og.png` | 1200×630 social preview image |
+| `images/time-blocks/time-blocks-og.webp` | 1200×630 README preview (WebP) |
+| `images/time-blocks/time-blocks-og.png` | 1200×630 PNG for the site og:image |
 | `favicon.ico`, `favicon.svg`, `apple-touch-icon.png` | Block-clock favicons (16 / 32 / 48 / 180 px) |
 | `README.md` / `README.zh-CN.md` | English and Chinese READMEs |
 | `LICENSE.md` | Full MITNC-1.0 license text |
