@@ -1,6 +1,6 @@
 # 方块时间 · Time Blocks
 
-[![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](https://github.com/the-shop/mitnc/blob/v1.1/LICENSE)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](https://github.com/the-shop/mitnc/blob/main/versions/MITNC-1.0/LICENSE)
 
 把时间画成方块：一天 144 格、一周 168 格、一月与一年，一格一天。
 
@@ -57,7 +57,7 @@ python3 -m http.server 8000
 | `about.html` | 12 种语言的使用说明，页脚与首页一致 |
 | `images/time-blocks/time-blocks-og.png` | 1200×630 分享预览图 |
 | `favicon.ico`、`favicon.svg`、`apple-touch-icon.png` | 方块时钟 favicon（16 / 32 / 48 / 180px） |
-| `LICENSE.md` | MITNC-1.1 许可全文 |
+| `LICENSE.md` | MITNC-1.0 许可全文 |
 
 ## 数据与隐私
 
@@ -65,8 +65,8 @@ python3 -m http.server 8000
 
 ## 许可
 
-本项目采用 [MIT + No Capture License (MITNC-1.1)](LICENSE.md)，SPDX 标识为 `LicenseRef-MITNC-1.1`。
+本项目采用 [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE.md)，SPDX 标识为 `LicenseRef-MITNC-1.0`。
 
-它基于 MIT 的宽松条款，允许使用、复制、修改、合并、发布、分发、再许可和销售；许可证第 2 节排除特定 AI 捕获主体和用途。**MITNC 的 NC 是 No Capture，不是 NonCommercial**：一般商业使用仍被允许。完整条款和权利保留以 [LICENSE.md](LICENSE.md) 为准。
+它在 MIT 许可的基础上，把 Anthropic, PBC 及其关联方排除在授权范围之外，包括 Claude、Claude Code、ClaudeBot 等产品、服务和爬虫。任何副本、再分发、再许可或衍生作品都必须继续保留第 2 节（NO CLAUDE EXCLUSION）的排除条款。完整条款以 [LICENSE.md](LICENSE.md) 为准。
 
-MITNC 是 source-available 许可，不是 OSI 认可的开源许可证。许可证原文与说明：<https://github.com/the-shop/mitnc>。站点[使用条款](https://sakishum.com/tools/time-blocks/terms.html)已同步该许可。
+MITNC 不是 OSI 认可的开源许可证。许可证原文与说明：<https://github.com/the-shop/mitnc>。站点[使用条款](https://sakishum.com/tools/time-blocks/terms.html)已同步该许可。
