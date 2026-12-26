@@ -13,7 +13,7 @@
 - 使用条款：<https://sakishum.com/tools/time-blocks/terms.html>
 - GitHub：<https://github.com/sakishum/time-blocks>
 
-![Time Blocks 社交预览图](https://sakishum.com/images/time-blocks/time-blocks-og.webp)
+![Time Blocks 中文界面](https://sakishum.com/images/time-blocks/time-blocks-og-zh.webp)
 
 ## 功能
 
@@ -57,7 +57,8 @@ python3 -m http.server 8000
 | `index.html` | 工具本体，HTML / CSS / JS 全部内联 |
 | `terms.html` | 中英双语使用条款，页脚与首页一致 |
 | `about.html` | 12 种语言的使用说明，页脚与首页一致 |
-| `images/time-blocks/time-blocks-og.webp` | README 里的 1200×630 预览图（WebP） |
+| `images/time-blocks/time-blocks-og-zh.webp` | 中文 README 的 1200×630 预览图（WebP） |
+| `images/time-blocks/time-blocks-og-en.webp` | 英文 README 的 1200×630 英文界面预览图（WebP） |
 | `images/time-blocks/time-blocks-og.png` | 站点 og:image 使用的 1200×630 PNG |
 | `favicon.ico`、`favicon.svg`、`apple-touch-icon.png` | 方块时钟 favicon（16 / 32 / 48 / 180px） |
 | `README.md` / `README.zh-CN.md` | 英文与中文 README |
